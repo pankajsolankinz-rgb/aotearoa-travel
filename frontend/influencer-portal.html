@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Influencer Portal — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--error:#dc2626;--shadow:0 2px 12px rgba(0,0,0,.07)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+#auth-screen{position:fixed;inset:0;background:var(--fern-dark);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.auth-card{background:#fff;border-radius:16px;padding:36px;width:100%;max-width:380px}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.auth-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--fern),var(--fern-light));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.auth-logo-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.auth-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand)}
+.form-input:focus{border-color:var(--fern);background:#fff}
+.auth-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--fern),var(--fern-light));color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+.auth-btn:disabled{opacity:.6;cursor:not-allowed}
+.auth-error{background:#fef2f2;border:1px solid #fecaca;color:var(--error);padding:9px 13px;border-radius:7px;font-size:12px;margin-bottom:14px;display:none}
+.auth-link{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.auth-link a{color:var(--fern);font-weight:600;text-decoration:none}
+#main-app{display:none;flex-direction:column;min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px}
+.nav-brand-icon{background:var(--gold);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.main{flex:1;padding:24px;max-width:900px;margin:0 auto;width:100%}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--fern)}
+.code-card{background:linear-gradient(135deg,var(--fern-dark),var(--fern));border-radius:14px;padding:22px;color:#fff;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.code-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.7);margin-bottom:6px}
+.code-value{font-family:monospace;font-size:26px;font-weight:700}
+.copy-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.copy-btn:hover{background:rgba(255,255,255,.25)}
+.section-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--sand-dark);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px}
+tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.status-pending{background:#fef9c3;color:#854d0e}
+.status-confirmed{background:#dcfce7;color:#166534}
+.status-completed{background:#e0f2fe;color:#0369a1}
+.status-cancelled{background:#fee2e2;color:#dc2626}
+.empty-state{text-align:center;padding:40px;color:var(--muted)}
+.pending-banner{background:#fef9c3;border:1px solid #fde68a;color:#854d0e;padding:14px 18px;border-radius:10px;font-size:13px;margin-bottom:20px}
+@media(max-width:768px){.stats-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🎤</div>
+      <div class="auth-logo-text">Influencer Portal</div>
+    </div>
+    <div class="auth-title">Sign in</div>
+    <div class="auth-sub">Access your referral dashboard.</div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="auth-email"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="auth-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign in</button>
+    <div class="auth-link">Not registered yet? <a href="/influencer-register.html">Apply here</a></div>
+  </div>
+</div>
+
+<div id="main-app">
+  <div class="navbar">
+    <div class="nav-brand"><div class="nav-brand-icon">🎤</div>Aotearoa Travel — Influencer Portal</div>
+    <button class="nav-logout" onclick="logout()">Sign out</button>
+  </div>
+  <div class="main">
+    <div class="code-card">
+      <div>
+        <div class="code-label">Your Referral Code</div>
+        <div class="code-value" id="ref-code">—</div>
+      </div>
+      <button class="copy-btn" onclick="copyCode()">📋 Copy Code</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total Referrals</div><div class="stat-value" id="s-referrals">0</div></div>
+      <div class="stat-card"><div class="stat-label">Commission Rate</div><div class="stat-value" id="s-rate">—</div></div>
+      <div class="stat-card"><div class="stat-label">Wallet Balance (NZD)</div><div class="stat-value" id="s-wallet">$0</div></div>
+    </div>
+
+    <div class="section-title">Your Referred Bookings</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Package</th><th>Destination</th><th>Booking Total</th><th>Your Commission</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="referrals-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+let influencerToken = sessionStorage.getItem('influencer_token');
+let influencerName = sessionStorage.getItem('influencer_name');
+
+async function doLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl = document.getElementById('auth-error');
+  const btn = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await fetch(`${API}/influencers/login`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Login failed');
+    influencerToken = data.token; influencerName = data.name;
+    sessionStorage.setItem('influencer_token', influencerToken);
+    sessionStorage.setItem('influencer_name', influencerName);
+    showApp();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+}
+
+function logout() { sessionStorage.clear(); document.getElementById('auth-screen').style.display = 'flex'; document.getElementById('main-app').style.display = 'none'; }
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  document.getElementById('main-app').style.flexDirection = 'column';
+  loadProfile();
+  loadReferrals();
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function loadProfile() {
+  try {
+    const res = await fetch(`${API}/influencers/me`, {headers:{'Authorization':`Bearer ${influencerToken}`}});
+    const data = await res.json();
+    document.getElementById('ref-code').textContent = data.referral_code;
+    document.getElementById('s-rate').textContent = data.commission_rate + '%';
+    document.getElementById('s-wallet').textContent = '$' + data.wallet_balance.toLocaleString(undefined,{minimumFractionDigits:2});
+  } catch(e) {}
+}
+
+async function loadReferrals() {
+  try {
+    const res = await fetch(`${API}/influencers/my-referrals`, {headers:{'Authorization':`Bearer ${influencerToken}`}});
+    const rows = await res.json();
+    document.getElementById('s-referrals').textContent = rows.length;
+    const tbody = document.getElementById('referrals-tbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No referrals yet — share your code to start earning</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td><strong>${esc(r.title)}</strong></td>
+      <td>${esc(r.destination||'—')}</td>
+      <td>$${parseFloat(r.total_price).toLocaleString()}</td>
+      <td style="font-weight:600;color:var(--fern)">${r.influencer_commission_amount?'$'+parseFloat(r.influencer_commission_amount).toLocaleString():'—'}</td>
+      <td><span class="status-badge status-${r.status}">${r.status}</span></td>
+      <td>${r.booked_at?new Date(r.booked_at).toLocaleDateString('en-NZ'):'-'}</td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+
+function copyCode() {
+  const code = document.getElementById('ref-code').textContent;
+  navigator.clipboard.writeText(code).then(() => alert('Referral code copied: ' + code));
+}
+
+if (influencerToken) showApp();
+</script>
+</body>
+</html>

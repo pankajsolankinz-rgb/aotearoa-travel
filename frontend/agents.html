@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Travel Agents — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--fern-pale:#e8f5ee;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Playfair Display',serif;font-size:17px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-icon{background:var(--gold);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-links{display:flex;gap:14px;align-items:center}
+.nav-link{color:rgba(255,255,255,.75);font-size:13px;text-decoration:none;transition:color .2s}
+.nav-link:hover{color:#fff}
+.nav-cta{background:var(--gold);color:var(--fern-dark);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none}
+.nav-user{font-size:13px;color:rgba(255,255,255,.8)}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:48px 28px;text-align:center;color:#fff}
+.hero h1{font-family:'Playfair Display',serif;font-size:38px;margin-bottom:10px}
+.hero p{font-size:15px;color:rgba(255,255,255,.75);max-width:500px;margin:0 auto 24px;line-height:1.65}
+.hero-stats{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff}
+.hero-stat-label{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.main{max-width:1100px;margin:0 auto;padding:28px}
+.filters-bar{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow)}
+.search-input{flex:1;min-width:200px;padding:8px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--fern)}
+.filter-select{padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.filter-select:focus{border-color:var(--fern)}
+.results-count{font-size:13px;color:var(--muted);white-space:nowrap}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.agent-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.agent-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.agent-card-header{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:20px;display:flex;gap:14px;align-items:flex-start}
+.agent-avatar{width:56px;height:56px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;font-family:'Playfair Display',serif;flex-shrink:0}
+.agent-header-info{flex:1;min-width:0}
+.agent-name{font-weight:700;font-size:15px;color:#fff;margin-bottom:2px}
+.agent-agency{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-rating-row{display:flex;align-items:center;gap:6px}
+.agent-stars{color:#f0c96a;font-size:13px}
+.agent-rating-num{font-size:12px;color:rgba(255,255,255,.8);font-weight:600}
+.agent-review-count{font-size:11px;color:rgba(255,255,255,.55)}
+.agent-card-body{padding:16px 18px}
+.agent-bio{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.agent-specs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.agent-spec{background:var(--fern-pale);color:var(--fern);font-size:10px;font-weight:500;padding:3px 9px;border-radius:10px}
+.agent-card-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.agent-rate{font-size:13px;font-weight:700;color:var(--fern)}
+.agent-rate-label{font-size:11px;color:var(--muted);margin-top:1px}
+.view-profile-btn{background:var(--fern);color:#fff;border:none;padding:8px 16px;border-radius:9px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;transition:background .2s}
+.view-profile-btn:hover{background:var(--fern-light)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:8px}
+.become-agent-bar{background:linear-gradient(135deg,var(--fern-dark),var(--fern));border-radius:14px;padding:24px 28px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.become-agent-text h3{font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:4px}
+.become-agent-text p{font-size:13px;color:rgba(255,255,255,.7)}
+.become-agent-btn{background:var(--gold);color:var(--fern-dark);padding:11px 24px;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;transition:all .2s}
+.become-agent-btn:hover{background:#f0c96a}
+@media(max-width:768px){.navbar{padding:0 14px}.main{padding:16px}.hero{padding:32px 16px}.hero h1{font-size:28px}.filters-bar{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/index.html"><div class="nav-icon">🌿</div>Aotearoa Travel</a>
+  <div class="nav-links">
+    <a class="nav-link" href="/index.html">← Home</a>
+    <a class="nav-link" href="/packages.html">Packages</a>
+    <a class="nav-link" href="/nz-travel-chat.html">AI Chat</a>
+    <div id="nav-auth"><a class="nav-cta" href="/login.html">Sign in</a></div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Our Travel Agents</h1>
+  <p>Certified NZ travel specialists ready to help you plan the perfect Aotearoa adventure</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-value" id="stat-agents">0</div><div class="hero-stat-label">Expert Agents</div></div>
+    <div class="hero-stat"><div class="hero-stat-value" id="stat-packages">0</div><div class="hero-stat-label">Packages Available</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">NZ</div><div class="hero-stat-label">Specialists</div></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="filters-bar">
+    <input type="text" class="search-input" id="search-input" placeholder="Search agents by name, specialty, location..." oninput="renderAgents()">
+    <select class="filter-select" id="sort-select" onchange="renderAgents()">
+      <option value="name">Sort: A–Z</option>
+      <option value="rating">Sort: Highest Rated</option>
+      <option value="rate-low">Sort: Rate Low–High</option>
+      <option value="rate-high">Sort: Rate High–Low</option>
+      <option value="free">Sort: Free First</option>
+    </select>
+    <select class="filter-select" id="rate-filter" onchange="renderAgents()">
+      <option value="">Any rate</option>
+      <option value="free">Free consultation</option>
+      <option value="paid">Paid consultation</option>
+    </select>
+    <div class="results-count" id="results-count"></div>
+  </div>
+
+  <div class="agents-grid" id="agents-grid">
+    <div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading agents...</div></div>
+  </div>
+
+  <div class="become-agent-bar">
+    <div class="become-agent-text">
+      <h3>Are you a NZ travel expert?</h3>
+      <p>Join Aotearoa Travel and connect with thousands of travellers planning their NZ adventure</p>
+    </div>
+    <a class="become-agent-btn" href="/agent-register.html">Become an Agent →</a>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const token = localStorage.getItem('nz_token');
+const userName = localStorage.getItem('nz_name');
+let allAgents = [];
+let agentReviews = {};
+
+function updateNav() {
+  const navAuth = document.getElementById('nav-auth');
+  if (token && userName) {
+    navAuth.innerHTML = `<span class="nav-user">👋 ${esc(userName)}</span> <a href="/my-trips.html" class="nav-link">My Trips</a> <button class="nav-logout" onclick="doLogout()">Sign out</button>`;
+  }
+}
+
+function doLogout() { localStorage.removeItem('nz_token'); localStorage.removeItem('nz_name'); location.reload(); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stars(n) { return '★'.repeat(Math.round(n||0)) + '☆'.repeat(5-Math.round(n||0)); }
+
+async function loadAgents() {
+  try {
+    const res = await fetch(`${API}/agents/approved`);
+    allAgents = await res.json();
+    document.getElementById('stat-agents').textContent = allAgents.length;
+
+    // Load packages count
+    const pkgRes = await fetch(`${API}/packages/available`);
+    const pkgs = await pkgRes.json();
+    document.getElementById('stat-packages').textContent = pkgs.length;
+
+    // Load reviews for each agent
+    await Promise.all(allAgents.map(async a => {
+      try {
+        const r = await fetch(`${API}/reviews/agent/${a.id}`);
+        const data = await r.json();
+        agentReviews[a.id] = data.stats;
+      } catch(e) { agentReviews[a.id] = {count:0, avg_rating:0}; }
+    }));
+
+    renderAgents();
+  } catch(e) { console.error(e); }
+}
+
+function renderAgents() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const sort = document.getElementById('sort-select').value;
+  const rateFilter = document.getElementById('rate-filter').value;
+
+  let agents = allAgents.filter(a => {
+    const matchSearch = !search ||
+      (a.name||'').toLowerCase().includes(search) ||
+      (a.agency_name||'').toLowerCase().includes(search) ||
+      (a.specialties||'').toLowerCase().includes(search) ||
+      (a.bio||'').toLowerCase().includes(search);
+    const matchRate = !rateFilter ||
+      (rateFilter === 'free' && !a.consultancy_rate) ||
+      (rateFilter === 'paid' && a.consultancy_rate);
+    return matchSearch && matchRate;
+  });
+
+  // Sort
+  agents = [...agents].sort((a, b) => {
+    if (sort === 'name') return (a.name||'').localeCompare(b.name||'');
+    if (sort === 'rating') return (parseFloat(agentReviews[b.id]?.avg_rating)||0) - (parseFloat(agentReviews[a.id]?.avg_rating)||0);
+    if (sort === 'rate-low') return (a.consultancy_rate||0) - (b.consultancy_rate||0);
+    if (sort === 'rate-high') return (b.consultancy_rate||0) - (a.consultancy_rate||0);
+    if (sort === 'free') return (a.consultancy_rate?1:0) - (b.consultancy_rate?1:0);
+    return 0;
+  });
+
+  document.getElementById('results-count').textContent = `${agents.length} agent${agents.length!==1?'s':''} found`;
+
+  if (!agents.length) {
+    document.getElementById('agents-grid').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No agents found</div><div>Try adjusting your search or filters</div></div>`;
+    return;
+  }
+
+  document.getElementById('agents-grid').innerHTML = agents.map(a => {
+    const init = (a.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const rev = agentReviews[a.id] || {};
+    const avg = parseFloat(rev.avg_rating) || 0;
+    const count = parseInt(rev.count) || 0;
+    return `<div class="agent-card">
+      <div class="agent-card-header">
+        <div class="agent-avatar">${init}</div>
+        <div class="agent-header-info">
+          <div class="agent-name">${esc(a.name)}</div>
+          <div class="agent-agency">${esc(a.agency_name||'Independent Agent')}</div>
+          <div class="agent-rating-row">
+            <span class="agent-stars">${avg ? stars(avg) : '☆☆☆☆☆'}</span>
+            ${avg ? `<span class="agent-rating-num">${avg.toFixed(1)}</span>` : ''}
+            <span class="agent-review-count">${count ? `(${count} review${count!==1?'s':''})` : 'No reviews yet'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="agent-card-body">
+        ${a.bio ? `<div class="agent-bio">${esc(a.bio)}</div>` : ''}
+        ${a.specialties ? `<div class="agent-specs">${a.specialties.split(',').slice(0,3).map(s=>`<span class="agent-spec">${esc(s.trim())}</span>`).join('')}</div>` : ''}
+      </div>
+      <div class="agent-card-footer">
+        <div>
+          <div class="agent-rate">${a.consultancy_rate ? `${a.consultancy_currency} ${a.consultancy_rate}` : 'Free'}</div>
+          <div class="agent-rate-label">${a.consultancy_rate ? 'per session' : 'consultation'}</div>
+        </div>
+        <a class="view-profile-btn" href="/agent-profile.html?id=${a.id}">View Profile →</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+updateNav();
+loadAgents();
+</script>
+</body>
+</html>

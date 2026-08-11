@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Portal — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--error:#dc2626;--shadow:0 2px 12px rgba(0,0,0,.07)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+#auth-screen{position:fixed;inset:0;background:var(--fern-dark);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.auth-card{background:#fff;border-radius:16px;padding:36px;width:100%;max-width:380px}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.auth-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--fern),var(--fern-light));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.auth-logo-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.auth-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand);transition:border-color .2s}
+.form-input:focus{border-color:var(--fern);background:#fff}
+.auth-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--fern),var(--fern-light));color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.auth-btn:hover{transform:translateY(-1px)}
+.auth-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.auth-error{background:#fef2f2;border:1px solid #fecaca;color:var(--error);padding:9px 13px;border-radius:7px;font-size:12px;margin-bottom:14px;display:none}
+.auth-link{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.auth-link a{color:var(--fern);font-weight:600;text-decoration:none}
+#main-app{display:none;flex-direction:column;min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px}
+.nav-brand-icon{background:var(--gold);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-agent-name{font-size:13px;color:rgba(255,255,255,.7)}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.tabs{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:0}
+.tab-btn{padding:14px 20px;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tab-btn.active{color:var(--fern);border-bottom-color:var(--fern);font-weight:600}
+.tab-btn:hover:not(.active){color:var(--text)}
+.main{flex:1;padding:24px;max-width:1100px;margin:0 auto;width:100%}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px}
+.panel-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.btn-primary{background:var(--fern);color:#fff;border:none;padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+.btn-primary:hover{background:var(--fern-light)}
+.btn-danger{background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.btn-danger:hover{background:#b91c1c}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.stat-value{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--fern)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pkg-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.pkg-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.pkg-title{font-weight:700;font-size:15px;line-height:1.3}
+.pkg-dest{font-size:12px;color:var(--muted);margin-top:2px}
+.pkg-price{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--fern);white-space:nowrap}
+.pkg-currency{font-size:11px;color:var(--muted)}
+.pkg-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pkg-tag{background:var(--sand-dark);color:var(--text);font-size:11px;padding:3px 9px;border-radius:10px}
+.pkg-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.pkg-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.pkg-bookings{font-size:12px;color:var(--muted)}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--sand-dark);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.status-pending{background:#fef9c3;color:#854d0e}
+.status-confirmed{background:#dcfce7;color:#166534}
+.status-completed{background:#e0f2fe;color:#0369a1}
+.status-cancelled{background:#fee2e2;color:#dc2626}
+.refund-btn{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:5px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.refund-btn:hover{background:#ffedd5}
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:12px}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:6px}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.modal-header{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:20px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-group{display:flex;flex-direction:column;gap:4px}
+.modal-group.full{grid-column:1/-1}
+.modal-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.modal-input,.modal-textarea,.modal-select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand);transition:border-color .2s}
+.modal-input:focus,.modal-textarea:focus,.modal-select:focus{border-color:var(--fern);background:#fff}
+.modal-textarea{resize:vertical;min-height:80px}
+.tag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:4px}
+.tag-check{display:flex;align-items:center;gap:6px;font-size:12px;background:var(--sand);padding:6px 10px;border-radius:7px;cursor:pointer}
+.itin-day{background:var(--sand);border-radius:10px;padding:12px;margin-bottom:10px}
+.itin-day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:13px}
+.itin-remove{background:none;border:none;color:#dc2626;cursor:pointer;font-size:12px;font-weight:600}
+.itin-day input{margin-bottom:6px}
+.add-day-btn{background:none;border:1.5px dashed var(--fern);color:var(--fern);padding:8px;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;width:100%}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--text);padding:8px 16px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.profile-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--shadow)}
+.profile-name{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:4px}
+.profile-agency{font-size:14px;color:var(--muted);margin-bottom:16px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.profile-field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block;margin-bottom:3px}
+.profile-field p{font-size:13px}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}.modal-grid{grid-template-columns:1fr}.profile-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🌿</div>
+      <div class="auth-logo-text">Agent Portal</div>
+    </div>
+    <div class="auth-title">Sign in</div>
+    <div class="auth-sub">Access your Aotearoa Travel agent dashboard.</div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="auth-email" placeholder="you@agency.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="auth-password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign in</button>
+    <div class="auth-link"><a href="/forgot-password.html?type=agent">Forgot your password?</a></div>
+    <div class="auth-link">Not registered yet? <a href="/agent-register.html">Apply to join</a></div>
+  </div>
+</div>
+
+<div id="main-app">
+  <div class="navbar">
+    <div class="nav-brand"><div class="nav-brand-icon">🌿</div>Aotearoa Travel — Agent Portal</div>
+    <div class="nav-right">
+      <span class="nav-agent-name" id="nav-name"></span>
+      <button class="nav-logout" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+    <button class="tab-btn" onclick="showTab('packages',this)">📦 My Packages</button>
+    <button class="tab-btn" onclick="showTab('bookings',this)">🗓 Bookings</button>
+    <button class="tab-btn" onclick="showTab('consultancy',this)">💬 Consultancy Requests</button>
+    <button class="tab-btn" onclick="showTab('profile',this)">👤 Profile</button>
+    <a class="tab-btn" href="/agent-analytics.html" style="text-decoration:none;display:inline-block">📈 Analytics</a>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="panel-header">
+        <div><div class="panel-title">Welcome back, <span id="dash-name">Agent</span></div><div class="panel-sub">Here's your activity overview</div></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Active Packages</div><div class="stat-value" id="stat-pkgs">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-value" id="stat-bookings">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Bookings</div><div class="stat-value" id="stat-pending">0</div></div>
+        <div class="stat-card"><div class="stat-label">Completed Trips</div><div class="stat-value" id="stat-completed">0</div></div>
+      </div>
+      <div class="panel-header" style="margin-top:8px">
+        <div><div style="font-family:'Playfair Display',serif;font-size:18px">Recent Bookings</div></div>
+      </div>
+      <div class="table-wrap" id="dash-bookings-wrap">
+        <div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No bookings yet</div><div>Create packages to start receiving bookings</div></div>
+      </div>
+    </div>
+
+    <!-- PACKAGES -->
+    <div class="tab-panel" id="tab-packages">
+      <div class="panel-header">
+        <div><div class="panel-title">My Packages</div><div class="panel-sub">Create and manage your travel packages</div></div>
+        <button class="btn-primary" onclick="openCreateModal()">+ New Package</button>
+      </div>
+      <div class="card-grid" id="packages-grid">
+        <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📦</div><div class="empty-title">No packages yet</div><div>Create your first travel package to get started</div></div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="tab-panel" id="tab-bookings">
+      <div class="panel-header">
+        <div><div class="panel-title">All Bookings</div><div class="panel-sub">Customers who have booked your packages</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Package</th><th>Travellers</th><th>Total</th><th>Status</th><th>Booked</th><th>Refund</th><th>Action</th></tr></thead>
+          <tbody id="bookings-tbody"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">Loading bookings...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+
+    <!-- CONSULTANCY REQUESTS -->
+    <div class="tab-panel" id="tab-consultancy">
+      <div class="panel-header">
+        <div><div class="panel-title">Consultancy Requests</div><div class="panel-sub">Customers who want your help planning their NZ trip</div></div>
+        <button class="btn-primary" onclick="loadConsultancy()">↻ Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Message</th><th>Status</th><th>Received</th><th>Action</th></tr></thead>
+          <tbody id="consultancy-tbody"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="tab-panel" id="tab-profile">
+      <div class="panel-header">
+        <div><div class="panel-title">My Profile</div><div class="panel-sub">Your agent details visible to customers</div></div>
+      </div>
+      <div class="profile-card" id="profile-content">
+        <div style="text-align:center;padding:30px;color:var(--muted)">Loading profile...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CREATE PACKAGE MODAL -->
+<div class="modal-overlay" id="create-modal" onclick="if(event.target===this)closeCreateModal()">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <div class="modal-title" id="pkg-modal-title">Create New Package</div>
+      <button class="modal-close" onclick="closeCreateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="modal-group full"><div class="modal-label">Package Title *</div><input class="modal-input" id="pkg-title" placeholder="e.g. 5-Day South Island Adventure"></div>
+        <div class="modal-group"><div class="modal-label">Destination *</div><input class="modal-input" id="pkg-dest" placeholder="e.g. Queenstown"></div>
+        <div class="modal-group"><div class="modal-label">Origin</div><input class="modal-input" id="pkg-origin" placeholder="e.g. Auckland"></div>
+        <div class="modal-group"><div class="modal-label">Duration (days)</div><input class="modal-input" type="number" id="pkg-days" placeholder="e.g. 5" min="1"></div>
+        <div class="modal-group"><div class="modal-label">Max Capacity</div><input class="modal-input" type="number" id="pkg-capacity" placeholder="e.g. 12" min="1" value="10"></div>
+        <div class="modal-group"><div class="modal-label">Price *</div><input class="modal-input" type="number" id="pkg-price" placeholder="e.g. 1500" min="0" step="10"></div>
+        <div class="modal-group"><div class="modal-label">Currency</div><select class="modal-select" id="pkg-currency"><option>NZD</option><option>AUD</option><option>USD</option><option>GBP</option></select></div>
+        <div class="modal-group"><div class="modal-label">Start Date</div><input class="modal-input" type="date" id="pkg-start"></div>
+        <div class="modal-group"><div class="modal-label">End Date</div><input class="modal-input" type="date" id="pkg-end"></div>
+        <div class="modal-group"><div class="modal-label">Pace</div>
+          <select class="modal-select" id="pkg-pace">
+            <option value="">Not specified</option>
+            <option value="Relaxed">Relaxed</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Active">Active</option>
+            <option value="Extreme">Extreme</option>
+          </select>
+        </div>
+        <div class="modal-group full"><div class="modal-label">Description *</div><textarea class="modal-textarea" id="pkg-desc" placeholder="Describe what's included in this package, highlights, accommodation style..."></textarea></div>
+        <div class="modal-group full"><div class="modal-label">What Travellers Should Expect</div><textarea class="modal-textarea" id="pkg-expect" placeholder="Describe the experience: pace, activity level, atmosphere, who this suits best..." style="min-height:60px"></textarea></div>
+        <div class="modal-group full"><div class="modal-label">What's Included</div><textarea class="modal-textarea" id="pkg-includes" placeholder="e.g. Accommodation, airport transfers, guided tours, breakfast daily" style="min-height:60px"></textarea></div>
+        <div class="modal-group full"><div class="modal-label">What's Excluded</div><textarea class="modal-textarea" id="pkg-excludes" placeholder="e.g. International flights, travel insurance, personal expenses" style="min-height:60px"></textarea></div>
+        <div class="modal-group full">
+          <div class="modal-label">Ideal For (select all that apply)</div>
+          <div class="tag-grid" id="pkg-ideal-for-grid"></div>
+        </div>
+        <div class="modal-group full">
+          <div class="modal-label">Best Suited Group Size</div>
+          <div class="tag-grid" id="pkg-group-size-grid"></div>
+        </div>
+        <div class="modal-group full">
+          <div class="modal-label">Day-by-Day Itinerary</div>
+          <div id="itinerary-days"></div>
+          <button type="button" class="add-day-btn" onclick="addItineraryDay()">+ Add Day</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn-primary" id="create-pkg-btn" onclick="savePackage()">Create Package</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+let agentToken = sessionStorage.getItem('agent_token');
+let agentName = sessionStorage.getItem('agent_name');
+let agentId = sessionStorage.getItem('agent_id');
+let packagesData = [];
+let bookingsData = [];
+
+async function doLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl = document.getElementById('auth-error');
+  const btn = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await fetch(`${API}/agents/login`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Login failed');
+    agentToken = data.token; agentName = data.name; agentId = data.agent_id;
+    sessionStorage.setItem('agent_token', agentToken);
+    sessionStorage.setItem('agent_name', agentName);
+    sessionStorage.setItem('agent_id', agentId);
+    showApp();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+}
+
+function logout() {
+  sessionStorage.clear();
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('main-app').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  document.getElementById('main-app').style.flexDirection = 'column';
+  document.getElementById('nav-name').textContent = agentName;
+  document.getElementById('dash-name').textContent = agentName;
+  loadAll();
+}
+
+async function loadAll() {
+  await Promise.all([loadPackages(), loadBookings(), loadProfile()]);
+}
+
+async function loadPackages() {
+  try {
+    const res = await fetch(`${API}/packages/my`, {headers:{'Authorization':`Bearer ${agentToken}`}});
+    packagesData = await res.json();
+    renderPackages();
+    updateStats();
+  } catch(e) { console.error(e); }
+}
+
+async function loadBookings() {
+  try {
+    const res = await fetch(`${API}/packages/bookings`, {headers:{'Authorization':`Bearer ${agentToken}`}});
+    bookingsData = await res.json();
+    renderBookings();
+    updateStats();
+  } catch(e) { console.error(e); }
+}
+
+async function loadProfile() {
+  try {
+    const res = await fetch(`${API}/agents/me`, {headers:{'Authorization':`Bearer ${agentToken}`}});
+    const data = await res.json();
+    renderProfile(data);
+  } catch(e) { console.error(e); }
+}
+
+function updateStats() {
+  document.getElementById('stat-pkgs').textContent = packagesData.filter(p=>p.status==='active').length;
+  document.getElementById('stat-bookings').textContent = bookingsData.length;
+  document.getElementById('stat-pending').textContent = bookingsData.filter(b=>b.status==='pending').length;
+  document.getElementById('stat-completed').textContent = bookingsData.filter(b=>b.status==='completed').length;
+
+  const dashWrap = document.getElementById('dash-bookings-wrap');
+  const recent = bookingsData.slice(0,5);
+  if (!recent.length) {
+    dashWrap.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No bookings yet</div><div>Create packages to start receiving bookings</div></div>';
+  } else {
+    dashWrap.innerHTML = `<table><thead><tr><th>Customer</th><th>Package</th><th>Status</th><th>Booked</th></tr></thead><tbody>${recent.map(b=>`<tr><td><strong>${esc(b.user_name)}</strong><br><small>${esc(b.user_email||'')}</small></td><td>${esc(b.package_title)}</td><td><span class="status-badge status-${b.status}">${b.status}</span></td><td>${b.booked_at?new Date(b.booked_at).toLocaleDateString('en-NZ'):'-'}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+
+function renderPackages() {
+  const grid = document.getElementById('packages-grid');
+  if (!packagesData.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📦</div><div class="empty-title">No packages yet</div><div>Create your first travel package to get started</div></div>';
+    return;
+  }
+  grid.innerHTML = packagesData.filter(p=>p.status==='active').map(p => `
+    <div class="pkg-card">
+      <div class="pkg-card-header">
+        <div><div class="pkg-title">${esc(p.title)}</div><div class="pkg-dest">📍 ${esc(p.destination)}${p.origin?` from ${esc(p.origin)}`:''}</div></div>
+        <div style="text-align:right"><div class="pkg-price">${esc(String(p.price))}</div><div class="pkg-currency">${esc(p.currency)}</div></div>
+      </div>
+      <div class="pkg-meta">
+        ${p.duration_days?`<span class="pkg-tag">⏱ ${p.duration_days} days</span>`:''}
+        ${p.start_date?`<span class="pkg-tag">📅 ${p.start_date}</span>`:''}
+        <span class="pkg-tag">👥 Max ${p.max_capacity}</span>
+        <span class="pkg-tag">🎫 ${p.booking_count||0} booked</span>
+      </div>
+      ${p.description?`<div class="pkg-desc">${esc(p.description.slice(0,120))}${p.description.length>120?'...':''}</div>`:''}
+      <div class="pkg-footer">
+        <div class="pkg-bookings">${p.booking_count||0} / ${p.max_capacity} spots filled</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline" style="padding:6px 12px;font-size:12px" onclick="openEditModal(${p.id})">Edit</button>
+          <button class="btn-danger" onclick="deletePackage(${p.id})">Remove</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderBookings() {
+  const tbody = document.getElementById('bookings-tbody');
+  if (!bookingsData.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No bookings yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bookingsData.map(b => `<tr>
+    <td><strong>${esc(b.user_name)}</strong><br><small>${esc(b.user_email||'')}</small>${b.user_phone?`<br><small>${esc(b.user_phone)}</small>`:''}</td>
+    <td>${esc(b.package_title)}<br><small style="color:var(--muted)">${esc(b.destination||'')}</small></td>
+    <td>${b.travellers||1}</td>
+    <td>${b.total_price?`${esc(String(b.total_price))} NZD`:'-'}</td>
+    <td><span class="status-badge status-${b.status}">${b.status}</span>${b.status==='cancelled'&&b.cancellation_reason?`<br><small style="color:var(--muted)">${esc(b.cancellation_reason)}</small>`:''}</td>
+    <td>${b.booked_at?new Date(b.booked_at).toLocaleDateString('en-NZ'):'-'}</td>
+    <td>${refundCell(b)}</td>
+    <td>${bookingActionCell(b)}</td>
+  </tr>`).join('');
+}
+
+function bookingActionCell(b) {
+  if (b.status === 'pending') return `<button class="refund-btn" onclick="confirmBooking(${b.id},this)">Confirm</button>`;
+  if (b.status === 'confirmed') return `<button class="refund-btn" onclick="completeBooking(${b.id},this)">Mark Completed</button>`;
+  return '<span style="color:var(--muted);font-size:12px">—</span>';
+}
+
+async function confirmBooking(id, btn) {
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const res = await fetch(`${API}/packages/bookings/${id}/confirm`, {method:'POST', headers:{'Authorization':`Bearer ${agentToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to confirm booking');
+    await loadBookings();
+  } catch(e) {
+    alert(e.message);
+    btn.disabled = false; btn.textContent = 'Confirm';
+  }
+}
+
+async function completeBooking(id, btn) {
+  if (!confirm('Mark this booking as completed? This means the trip has taken place.')) return;
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const res = await fetch(`${API}/packages/bookings/${id}/complete`, {method:'POST', headers:{'Authorization':`Bearer ${agentToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to mark completed');
+    await loadBookings();
+  } catch(e) {
+    alert(e.message);
+    btn.disabled = false; btn.textContent = 'Mark Completed';
+  }
+}
+
+function refundCell(b) {
+  if (b.status !== 'cancelled' || !b.refund_status || b.refund_status === 'none') return '<span style="color:var(--muted);font-size:12px">—</span>';
+  if (b.refund_status === 'processed') return '<span style="color:var(--fern);font-size:12px;font-weight:600">✓ Refunded</span>';
+  return `<button class="refund-btn" onclick="processRefund(${b.id},this)">Mark Refunded</button>`;
+}
+
+async function processRefund(id, btn) {
+  if (!confirm('Confirm you have refunded this customer? This marks the refund as processed.')) return;
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const res = await fetch(`${API}/packages/bookings/${id}/refund`, {method:'POST', headers:{'Authorization':`Bearer ${agentToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to process refund');
+    await loadBookings();
+  } catch(e) {
+    alert(e.message);
+    btn.disabled = false; btn.textContent = 'Mark Refunded';
+  }
+}
+
+function renderProfile(data) {
+  const card = document.getElementById('profile-content');
+  card.innerHTML = `
+    <div class="profile-name">${esc(data.name||'')}</div>
+    <div class="profile-agency">${esc(data.agency_name||'Independent Agent')}</div>
+    <div class="profile-grid">
+      <div class="profile-field"><label>Email</label><p>${esc(data.email||'—')}</p></div>
+      <div class="profile-field"><label>Phone</label><p>${esc(data.phone||'—')}</p></div>
+      <div class="profile-field"><label>Consultancy Rate</label><p>${data.consultancy_rate?`${data.consultancy_rate} ${data.consultancy_currency}/session`:'Free consultations'}</p></div>
+      <div class="profile-field"><label>Status</label><p>${data.status==='approved'?'✅ Approved':'⏳ '+data.status}</p></div>
+      <div class="profile-field" style="grid-column:1/-1"><label>Specialties</label><p>${esc(data.specialties||'—')}</p></div>
+      <div class="profile-field" style="grid-column:1/-1"><label>Bio</label><p style="line-height:1.6">${esc(data.bio||'—')}</p></div>
+    </div>`;
+}
+
+
+async function loadConsultancy() {
+  try {
+    const res = await fetch(`${API}/consultancy/my-requests`, {headers:{'Authorization':`Bearer ${agentToken}`}});
+    const data = await res.json();
+    const tbody = document.getElementById('consultancy-tbody');
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">No consultancy requests yet</div><div>Requests from customers will appear here</div></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(r => `<tr>
+      <td><strong>${esc(r.user_name||'Unknown')}</strong><br><small>${esc(r.user_email||'')}</small>${r.user_phone?`<br><small>${esc(r.user_phone)}</small>`:''}</td>
+      <td style="max-width:280px">${esc(r.message||'No message')}</td>
+      <td><span class="status-badge ${r.status==='pending'?'status-pending':r.status==='responded'?'status-confirmed':'status-completed'}">${r.status}</span></td>
+      <td>${r.created_at?new Date(r.created_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'}):'-'}</td>
+      <td>
+        ${r.status==='pending'?`<button class="contact-btn" onclick="markResponded(${r.id},this)">Mark responded</button>`:'<span style="color:var(--muted);font-size:12px">Done</span>'}
+      </td>
+    </tr>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function markResponded(id, btn) {
+  btn.disabled=true; btn.textContent='...';
+  try {
+    await fetch(`${API}/consultancy/${id}/respond`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${agentToken}`},
+      body: JSON.stringify({status:'responded'})
+    });
+    await loadConsultancy();
+  } catch(e) { btn.disabled=false; btn.textContent='Mark responded'; }
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='consultancy') loadConsultancy();
+}
+
+const IDEAL_FOR_TAGS = [
+  'Adventure & Adrenaline','Romance & Honeymoon','Wellness & Relaxation','Māori Culture & Heritage',
+  'Food & Wine','Road Trip & Self-Drive','Eco & Conservation','Photography & Content Creation',
+  'Hiking & Great Walks','Ski & Snow','Wildlife & Nature','Backpacker & Budget','Luxury',
+  'Family & Kids','Business & Bleisure','VFR (Visiting Friends/Relatives)','Genealogy & Ancestry',
+  'Sports & Events','Education & Learning','Faith & Pilgrimage','LGBTQ+ Friendly',
+  'Senior & Slow Travel','Digital Nomad / Remote Work','Cruise & Coastal','Pop Culture (LOTR/Hobbiton)'
+];
+const GROUP_SIZE_TAGS = ['Solo','Pairs','Small Group (3-4)','Large Group (5+)','Family'];
+let editingPackageId = null;
+let itineraryDayCount = 0;
+
+function renderTagCheckboxes() {
+  document.getElementById('pkg-ideal-for-grid').innerHTML = IDEAL_FOR_TAGS.map(t =>
+    `<label class="tag-check"><input type="checkbox" class="ideal-for-cb" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+  document.getElementById('pkg-group-size-grid').innerHTML = GROUP_SIZE_TAGS.map(t =>
+    `<label class="tag-check"><input type="checkbox" class="group-size-cb" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+}
+renderTagCheckboxes();
+
+function setCheckedTags(className, csvValue) {
+  const selected = (csvValue||'').split(',').map(s=>s.trim()).filter(Boolean);
+  document.querySelectorAll('.'+className).forEach(cb => cb.checked = selected.includes(cb.value));
+}
+function getCheckedTags(className) {
+  return Array.from(document.querySelectorAll('.'+className+':checked')).map(cb=>cb.value).join(',');
+}
+
+function addItineraryDay(title, description) {
+  itineraryDayCount++;
+  const div = document.createElement('div');
+  div.className = 'itin-day';
+  div.dataset.day = itineraryDayCount;
+  div.innerHTML = `
+    <div class="itin-day-header"><span>Day ${itineraryDayCount}</span><button type="button" class="itin-remove" onclick="this.closest('.itin-day').remove()">✕ Remove</button></div>
+    <input class="modal-input itin-day-title" placeholder="Day title, e.g. Arrival in Queenstown" value="${esc(title||'')}">
+    <textarea class="modal-textarea itin-day-desc" placeholder="What happens this day..." style="min-height:50px">${esc(description||'')}</textarea>`;
+  document.getElementById('itinerary-days').appendChild(div);
+}
+
+function collectItinerary() {
+  const days = Array.from(document.querySelectorAll('#itinerary-days .itin-day'));
+  return days.map((d, i) => ({
+    day: i + 1,
+    title: d.querySelector('.itin-day-title').value.trim(),
+    description: d.querySelector('.itin-day-desc').value.trim() || null
+  })).filter(d => d.title);
+}
+
+function openCreateModal() {
+  editingPackageId = null;
+  document.getElementById('pkg-modal-title').textContent = 'Create New Package';
+  document.getElementById('create-pkg-btn').textContent = 'Create Package';
+  ['pkg-title','pkg-dest','pkg-origin','pkg-days','pkg-start','pkg-end','pkg-desc','pkg-expect','pkg-includes','pkg-excludes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pkg-capacity').value = 10;
+  document.getElementById('pkg-price').value = '';
+  document.getElementById('pkg-currency').value = 'NZD';
+  document.getElementById('pkg-pace').value = '';
+  document.getElementById('itinerary-days').innerHTML = '';
+  itineraryDayCount = 0;
+  renderTagCheckboxes();
+  document.getElementById('create-modal').classList.add('open');
+}
+
+async function openEditModal(id) {
+  try {
+    const res = await fetch(`${API}/packages/${id}`);
+    const p = await res.json();
+    editingPackageId = id;
+    document.getElementById('pkg-modal-title').textContent = 'Edit Package';
+    document.getElementById('create-pkg-btn').textContent = 'Save Changes';
+    document.getElementById('pkg-title').value = p.title || '';
+    document.getElementById('pkg-dest').value = p.destination || '';
+    document.getElementById('pkg-origin').value = p.origin || '';
+    document.getElementById('pkg-days').value = p.duration_days || '';
+    document.getElementById('pkg-capacity').value = p.max_capacity || 10;
+    document.getElementById('pkg-price').value = p.price || '';
+    document.getElementById('pkg-currency').value = p.currency || 'NZD';
+    document.getElementById('pkg-start').value = p.start_date || '';
+    document.getElementById('pkg-end').value = p.end_date || '';
+    document.getElementById('pkg-pace').value = p.pace || '';
+    document.getElementById('pkg-desc').value = p.description || '';
+    document.getElementById('pkg-expect').value = p.what_to_expect || '';
+    document.getElementById('pkg-includes').value = p.includes || '';
+    document.getElementById('pkg-excludes').value = p.excludes || '';
+    renderTagCheckboxes();
+    setCheckedTags('ideal-for-cb', p.ideal_for);
+    setCheckedTags('group-size-cb', p.group_size_fit);
+    document.getElementById('itinerary-days').innerHTML = '';
+    itineraryDayCount = 0;
+    (p.itinerary || []).forEach(d => addItineraryDay(d.title, d.description));
+    document.getElementById('create-modal').classList.add('open');
+  } catch(e) { alert('Failed to load package details'); }
+}
+
+function closeCreateModal() { document.getElementById('create-modal').classList.remove('open'); }
+
+async function savePackage() {
+  const title = document.getElementById('pkg-title').value.trim();
+  const destination = document.getElementById('pkg-dest').value.trim();
+  const price = document.getElementById('pkg-price').value;
+  const description = document.getElementById('pkg-desc').value.trim();
+  if (!title || !destination || !price || !description) {
+    alert('Please fill in Title, Destination, Price and Description.');
+    return;
+  }
+  const btn = document.getElementById('create-pkg-btn');
+  btn.disabled = true; btn.textContent = editingPackageId ? 'Saving...' : 'Creating...';
+  const payload = {
+    title, destination,
+    origin: document.getElementById('pkg-origin').value.trim() || null,
+    duration_days: parseInt(document.getElementById('pkg-days').value) || null,
+    max_capacity: parseInt(document.getElementById('pkg-capacity').value) || 10,
+    price: parseFloat(price),
+    currency: document.getElementById('pkg-currency').value,
+    description,
+    includes: document.getElementById('pkg-includes').value.trim() || null,
+    excludes: document.getElementById('pkg-excludes').value.trim() || null,
+    start_date: document.getElementById('pkg-start').value || null,
+    end_date: document.getElementById('pkg-end').value || null,
+    pace: document.getElementById('pkg-pace').value || null,
+    what_to_expect: document.getElementById('pkg-expect').value.trim() || null,
+    ideal_for: getCheckedTags('ideal-for-cb') || null,
+    group_size_fit: getCheckedTags('group-size-cb') || null,
+    itinerary: collectItinerary().length ? collectItinerary() : null,
+  };
+  try {
+    const url = editingPackageId ? `${API}/packages/${editingPackageId}` : `${API}/packages`;
+    const res = await fetch(url, {
+      method: editingPackageId ? 'PUT' : 'POST',
+      headers: {'Content-Type':'application/json','Authorization':`Bearer ${agentToken}`},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to save package');
+    closeCreateModal();
+    await loadPackages();
+    showTab('packages', document.querySelectorAll('.tab-btn')[1]);
+  } catch(e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = editingPackageId ? 'Save Changes' : 'Create Package';
+  }
+}
+
+async function deletePackage(id) {
+  if (!confirm('Remove this package? It will no longer be visible to customers.')) return;
+  try {
+    await fetch(`${API}/packages/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${agentToken}`}});
+    await loadPackages();
+  } catch(e) { alert('Failed to remove package'); }
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+if (agentToken) showApp();
+
+</script>
+</body>
+</html>

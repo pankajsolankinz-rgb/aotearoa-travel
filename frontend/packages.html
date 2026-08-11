@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Packages — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--fern-pale:#e8f5ee;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Playfair Display',serif;font-size:17px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-icon{background:var(--gold);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-links{display:flex;gap:14px;align-items:center}
+.nav-link{color:rgba(255,255,255,.75);font-size:13px;text-decoration:none;transition:color .2s}
+.nav-link:hover{color:#fff}
+.nav-cta{background:var(--gold);color:var(--fern-dark);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none}
+.nav-user{font-size:13px;color:rgba(255,255,255,.8)}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.hero{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:48px 28px;text-align:center;color:#fff}
+.hero h1{font-family:'Playfair Display',serif;font-size:38px;margin-bottom:10px}
+.hero p{font-size:15px;color:rgba(255,255,255,.75);max-width:500px;margin:0 auto;line-height:1.65}
+.main{max-width:1100px;margin:0 auto;padding:28px}
+.filters-bar{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow)}
+.search-input{flex:1;min-width:200px;padding:8px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--fern)}
+.filter-select{padding:8px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:#fff;cursor:pointer}
+.filter-select:focus{border-color:var(--fern)}
+.results-count{font-size:13px;color:var(--muted);white-space:nowrap}
+.packages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.pkg-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.pkg-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.pkg-card-img{width:100%;height:160px;background:linear-gradient(135deg,var(--fern-dark),var(--fern));display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.pkg-spots-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:600;padding:3px 9px;border-radius:10px;backdrop-filter:blur(4px)}
+.pkg-card-body{padding:16px 18px}
+.pkg-agent-row{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.pkg-agent-avatar{width:22px;height:22px;background:var(--fern);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.pkg-agent-name{font-size:11px;color:var(--muted);text-decoration:none;transition:color .2s}
+.pkg-agent-name:hover{color:var(--fern)}
+.pkg-title{font-weight:700;font-size:15px;margin-bottom:4px;line-height:1.3}
+.pkg-dest{font-size:12px;color:var(--muted);margin-bottom:10px}
+.pkg-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.pkg-tag{background:var(--sand-dark);color:var(--text);font-size:10px;padding:2px 8px;border-radius:8px}
+.pkg-desc{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pkg-includes{font-size:11px;color:var(--fern);margin-bottom:12px}
+.pkg-card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)}
+.pkg-price{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--fern)}
+.pkg-price-label{font-size:10px;color:var(--muted)}
+.enquire-btn{background:var(--fern);color:#fff;border:none;padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+.enquire-btn:hover{background:var(--fern-light)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:8px}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px}
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+.form-input,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand)}
+.form-input:focus,.form-textarea:focus{border-color:var(--fern);background:#fff}
+.form-textarea{resize:vertical;min-height:70px}
+.btn-cancel{flex:1;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:none;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer}
+.btn-submit{flex:2;padding:10px;border-radius:9px;border:none;background:var(--fern);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.pkg-summary-box{background:var(--sand);border-radius:10px;padding:13px;margin-bottom:16px}
+.pkg-summary-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.pkg-summary-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--fern)}
+.total-display{background:var(--fern-pale);border-radius:8px;padding:10px 13px;font-size:13px;font-weight:600;color:var(--fern);margin-top:10px}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+.auth-prompt{background:#fff;border-radius:18px;padding:36px;width:100%;max-width:380px;text-align:center;box-shadow:var(--shadow-lg)}
+.auth-prompt-icon{font-size:48px;margin-bottom:14px}
+.auth-prompt h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px}
+.auth-prompt p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.auth-btns{display:flex;gap:10px}
+.auth-btns a{flex:1;padding:10px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-decoration:none;text-align:center}
+.btn-signin{background:var(--fern);color:#fff}
+.btn-register{background:var(--sand-dark);color:var(--text)}
+@media(max-width:768px){.navbar{padding:0 14px}.main{padding:16px}.hero{padding:32px 16px}.hero h1{font-size:28px}.filters-bar{flex-direction:column}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a class="nav-brand" href="/index.html"><div class="nav-icon">🌿</div>Aotearoa Travel</a>
+  <div class="nav-links">
+    <a class="nav-link" href="/index.html">← Home</a>
+    <a class="nav-link" href="/agents.html">Agents</a>
+    <a class="nav-link" href="/nz-travel-chat.html">AI Chat</a>
+    <div id="nav-auth"><a class="nav-cta" href="/login.html">Sign in</a></div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Travel Packages</h1>
+  <p>Expert-curated NZ travel experiences from our certified travel agents</p>
+</div>
+
+<div class="main">
+  <div class="filters-bar">
+    <input type="text" class="search-input" id="search-input" placeholder="Search packages by destination, title..." oninput="renderPackages()">
+    <select class="filter-select" id="dest-filter" onchange="renderPackages()">
+      <option value="">All destinations</option>
+      <option value="Auckland">Auckland</option>
+      <option value="Queenstown">Queenstown</option>
+      <option value="Rotorua">Rotorua</option>
+      <option value="Wellington">Wellington</option>
+      <option value="Christchurch">Christchurch</option>
+      <option value="Fiordland">Fiordland</option>
+      <option value="Bay of Islands">Bay of Islands</option>
+    </select>
+    <select class="filter-select" id="sort-select" onchange="renderPackages()">
+      <option value="newest">Sort: Newest</option>
+      <option value="price-low">Sort: Price Low–High</option>
+      <option value="price-high">Sort: Price High–Low</option>
+      <option value="duration-short">Sort: Shortest First</option>
+      <option value="duration-long">Sort: Longest First</option>
+    </select>
+    <select class="filter-select" id="duration-filter" onchange="renderPackages()">
+      <option value="">Any duration</option>
+      <option value="1-3">1–3 days</option>
+      <option value="4-7">4–7 days</option>
+      <option value="8-14">8–14 days</option>
+      <option value="15+">15+ days</option>
+    </select>
+    <div class="results-count" id="results-count"></div>
+  </div>
+
+  <div class="packages-grid" id="packages-grid">
+    <div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading packages...</div></div>
+  </div>
+</div>
+
+<!-- ENQUIRY MODAL -->
+<div class="modal-overlay" id="enquiry-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Enquire About Package</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pkg-summary-box" id="modal-pkg-summary"></div>
+      <div class="alert-error" id="modal-error"></div>
+      <div class="alert-success" id="modal-success"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">Travellers</label><input type="number" class="form-input" id="modal-travellers" value="1" min="1" max="20" onchange="updateModalTotal()"></div>
+        <div class="form-group"><label class="form-label">Preferred Dates</label><input type="text" class="form-input" id="modal-dates" placeholder="e.g. Oct 1–10"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Special Requests</label><textarea class="form-textarea" id="modal-requests" placeholder="Dietary needs, accessibility, preferences..."></textarea></div>
+      <div class="form-group"><label class="form-label">Referral Code (optional)</label><input type="text" class="form-input" id="modal-referral" placeholder="Got a code from an influencer? Enter it here" style="text-transform:uppercase"></div>
+      <div class="total-display" id="modal-total"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" id="modal-submit-btn" onclick="submitEnquiry()">Submit Enquiry</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH REQUIRED -->
+<div class="modal-overlay" id="auth-modal" onclick="if(event.target===this)document.getElementById('auth-modal').classList.remove('open')">
+  <div class="auth-prompt">
+    <div class="auth-prompt-icon">🔐</div>
+    <h2>Sign in to Enquire</h2>
+    <p>You need a free account to submit a package enquiry.</p>
+    <div class="auth-btns">
+      <a class="auth-btns btn-signin" href="/login.html" style="display:block;padding:10px;border-radius:9px;background:var(--fern);color:#fff;text-decoration:none;text-align:center;font-weight:600">Sign in</a>
+      <a class="auth-btns btn-register" href="/signup.html" style="display:block;padding:10px;border-radius:9px;background:var(--sand-dark);color:var(--text);text-decoration:none;text-align:center;font-weight:600;margin-left:10px">Create account</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const token = localStorage.getItem('nz_token');
+const userName = localStorage.getItem('nz_name');
+let allPackages = [];
+let currentPkg = null;
+
+const destEmojis = {'queenstown':'🏔️','auckland':'🌆','rotorua':'🌋','milford':'⛰️','wellington':'🏙️','christchurch':'🌸','fiordland':'🌿','abel tasman':'🏖️','bay of islands':'⛵'};
+
+function updateNav() {
+  const navAuth = document.getElementById('nav-auth');
+  if (token && userName) {
+    navAuth.innerHTML = `<span class="nav-user">👋 ${esc(userName)}</span> <a href="/my-trips.html" class="nav-link">My Trips</a> <button class="nav-logout" onclick="doLogout()">Sign out</button>`;
+  }
+}
+
+function doLogout() { localStorage.removeItem('nz_token'); localStorage.removeItem('nz_name'); location.reload(); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function loadPackages() {
+  try {
+    const res = await fetch(`${API}/packages/available`);
+    allPackages = await res.json();
+    renderPackages();
+  } catch(e) { console.error(e); }
+}
+
+function renderPackages() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const dest = document.getElementById('dest-filter').value;
+  const sort = document.getElementById('sort-select').value;
+  const dur = document.getElementById('duration-filter').value;
+
+  let pkgs = allPackages.filter(p => {
+    const matchSearch = !search || (p.title||'').toLowerCase().includes(search) || (p.destination||'').toLowerCase().includes(search) || (p.description||'').toLowerCase().includes(search);
+    const matchDest = !dest || (p.destination||'').toLowerCase().includes(dest.toLowerCase());
+    const days = p.duration_days || 0;
+    const matchDur = !dur ||
+      (dur==='1-3' && days>=1 && days<=3) ||
+      (dur==='4-7' && days>=4 && days<=7) ||
+      (dur==='8-14' && days>=8 && days<=14) ||
+      (dur==='15+' && days>=15);
+    return matchSearch && matchDest && matchDur;
+  });
+
+  pkgs = [...pkgs].sort((a,b) => {
+    if (sort==='price-low') return a.price-b.price;
+    if (sort==='price-high') return b.price-a.price;
+    if (sort==='duration-short') return (a.duration_days||0)-(b.duration_days||0);
+    if (sort==='duration-long') return (b.duration_days||0)-(a.duration_days||0);
+    return 0; // newest = default order from API
+  });
+
+  document.getElementById('results-count').textContent = `${pkgs.length} package${pkgs.length!==1?'s':''} found`;
+
+  if (!pkgs.length) {
+    document.getElementById('packages-grid').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No packages found</div><div>Try adjusting your filters or <a href="/nz-travel-chat.html" style="color:var(--fern)">ask our AI</a> for recommendations</div></div>`;
+    return;
+  }
+
+  document.getElementById('packages-grid').innerHTML = pkgs.map(p => {
+    const key = Object.keys(destEmojis).find(k => (p.destination||'').toLowerCase().includes(k));
+    const emoji = key ? destEmojis[key] : '🌿';
+    const agentInit = (p.agent_name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const spotsLeft = p.max_capacity - (p.booking_count||0);
+    return `<div class="pkg-card" style="cursor:pointer" onclick="viewPackage(${p.id})">
+      <div class="pkg-card-img" style="background:linear-gradient(135deg,var(--fern-dark),var(--fern))">
+        ${emoji}
+        <div class="pkg-spots-badge">👥 ${spotsLeft} spots left</div>
+      </div>
+      <div class="pkg-card-body">
+        <div class="pkg-agent-row">
+          <div class="pkg-agent-avatar">${agentInit}</div>
+          <a class="pkg-agent-name" href="/agent-profile.html?id=${p.agent_id}" onclick="event.stopPropagation()">by ${esc(p.agency_name||p.agent_name)}</a>
+        </div>
+        <div class="pkg-title">${esc(p.title)}</div>
+        <div class="pkg-dest">📍 ${esc(p.destination)}${p.origin?' · From '+esc(p.origin):''}</div>
+        <div class="pkg-tags">
+          ${p.duration_days?`<span class="pkg-tag">⏱ ${p.duration_days} days</span>`:''}
+          ${p.start_date?`<span class="pkg-tag">📅 ${p.start_date}</span>`:''}
+          ${p.end_date?`<span class="pkg-tag">until ${p.end_date}</span>`:''}
+        </div>
+        ${p.description?`<div class="pkg-desc">${esc(p.description)}</div>`:''}
+        ${p.includes?`<div class="pkg-includes">✓ ${esc(p.includes.slice(0,80))}${p.includes.length>80?'...':''}</div>`:''}
+        <div class="pkg-card-footer">
+          <div>
+            <div class="pkg-price">${esc(p.currency)} ${parseFloat(p.price).toLocaleString()}</div>
+            <div class="pkg-price-label">per person</div>
+          </div>
+          <button class="enquire-btn" onclick="event.stopPropagation();viewPackage(${p.id})">Book Now</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  window._packages = pkgs;
+}
+
+function viewPackage(pkgId) { window.location.href = `/package-detail.html?id=${pkgId}`; }
+
+function openEnquiry(pkgId) {
+  if (!token) { document.getElementById('auth-modal').classList.add('open'); return; }
+  currentPkg = window._packages.find(p=>p.id===pkgId);
+  if (!currentPkg) return;
+  document.getElementById('modal-error').style.display='none';
+  document.getElementById('modal-success').style.display='none';
+  document.getElementById('modal-travellers').value=1;
+  document.getElementById('modal-dates').value='';
+  document.getElementById('modal-requests').value='';
+  document.getElementById('modal-referral').value='';
+  document.getElementById('modal-submit-btn').disabled=false;
+  document.getElementById('modal-submit-btn').textContent='Submit Enquiry';
+  document.getElementById('modal-pkg-summary').innerHTML=`
+    <div class="pkg-summary-title">${esc(currentPkg.title)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:5px">📍 ${esc(currentPkg.destination)} · by ${esc(currentPkg.agency_name||currentPkg.agent_name)}</div>
+    <div class="pkg-summary-price">${currentPkg.currency} ${parseFloat(currentPkg.price).toLocaleString()} <span style="font-size:12px;font-weight:400;color:var(--muted)">per person</span></div>`;
+  updateModalTotal();
+  document.getElementById('enquiry-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('enquiry-modal').classList.remove('open'); currentPkg=null; }
+
+function updateModalTotal() {
+  if (!currentPkg) return;
+  const t = parseInt(document.getElementById('modal-travellers').value)||1;
+  const total = parseFloat(currentPkg.price)*t;
+  document.getElementById('modal-total').textContent=`Estimated Total: ${currentPkg.currency} ${total.toLocaleString()} for ${t} traveller${t>1?'s':''}`;
+}
+
+async function submitEnquiry() {
+  if (!currentPkg) return;
+  const travellers = parseInt(document.getElementById('modal-travellers').value)||1;
+  const travel_dates = document.getElementById('modal-dates').value.trim();
+  const special_requests = document.getElementById('modal-requests').value.trim();
+  const referral_code = document.getElementById('modal-referral').value.trim();
+  const btn = document.getElementById('modal-submit-btn');
+  const errEl = document.getElementById('modal-error');
+  const succEl = document.getElementById('modal-success');
+  errEl.style.display='none'; succEl.style.display='none';
+  btn.disabled=true; btn.textContent='Submitting...';
+  try {
+    const res = await fetch(`${API}/packages/${currentPkg.id}/enquire-v2`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({travellers, travel_dates:travel_dates||null, special_requests:special_requests||null, referral_code:referral_code||null})
+    });
+    if (res.status===401) { window.location.href='login.html'; return; }
+    if (!res.ok) throw new Error((await res.json()).detail||'Failed');
+    succEl.textContent='✅ Enquiry submitted! The agent will contact you shortly.';
+    succEl.style.display='block';
+    btn.textContent='✓ Sent';
+    setTimeout(()=>closeModal(),3000);
+  } catch(e) {
+    errEl.textContent=e.message; errEl.style.display='block';
+    btn.disabled=false; btn.textContent='Submit Enquiry';
+  }
+}
+
+updateNav();
+loadPackages();
+</script>
+</body>
+</html>

@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Portal — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px}
+.nav-icon{background:var(--gold);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-info{font-size:12px;color:rgba(255,255,255,.7)}
+.role-pill{background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.tabs{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex}
+.tab-btn{padding:14px 18px;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tab-btn.active{color:var(--fern);border-bottom-color:var(--fern);font-weight:600}
+.main{flex:1;padding:24px;max-width:1100px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.panel-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px}
+.panel-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.btn-primary{background:var(--fern);color:#fff;border:none;padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+.btn-primary:hover{background:var(--fern-light)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.stat-value{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.stat-value.green{color:#166534}.stat-value.amber{color:#92400e}.stat-value.red{color:#dc2626}
+/* TASK CARDS */
+.task-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px;transition:box-shadow .2s}
+.task-card:hover{box-shadow:var(--shadow-lg)}
+.task-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.task-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.task-meta{font-size:12px;color:var(--muted)}
+.task-badges{display:flex;gap:6px;flex-wrap:wrap}
+.priority-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px}
+.priority-high{background:#fee2e2;color:#dc2626}
+.priority-medium{background:#fef9c3;color:#854d0e}
+.priority-low{background:#f0fdf4;color:#166534}
+.status-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.status-pending{background:#dbeafe;color:#1e40af}
+.status-in_progress{background:#fef9c3;color:#854d0e}
+.status-completed{background:#dcfce7;color:#166534}
+.task-lead{background:var(--sand);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px}
+.task-lead-name{font-weight:600;margin-bottom:2px}
+.task-lead-meta{font-size:12px;color:var(--muted)}
+.task-desc{font-size:13px;color:var(--muted);line-height:1.55;margin:8px 0}
+.task-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);margin-top:10px}
+.task-due{font-size:12px;color:var(--muted)}
+.task-due.overdue{color:#dc2626;font-weight:600}
+.task-actions{display:flex;gap:6px}
+.action-btn{padding:5px 12px;border-radius:7px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-start{background:#fef9c3;color:#854d0e}
+.btn-complete{background:#dcfce7;color:#166534}
+.btn-delete{background:#fee2e2;color:#dc2626}
+/* STAFF TABLE */
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--sand-dark);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.role-tag{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:600}
+.role-super_admin{background:#fde8d8;color:#9a3412}
+.role-sales_manager{background:#e0f2fe;color:#0369a1}
+.role-support_staff{background:#dcfce7;color:#166534}
+.role-finance{background:#fef9c3;color:#854d0e}
+.active-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-active{background:#22c55e}
+.dot-inactive{background:#dc2626}
+.btn-edit{background:#e0f2fe;color:#0369a1}
+/* ACTIVITY LOG */
+.log-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-icon{width:32px;height:32px;background:var(--fern-pale);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.log-action{font-size:13px;font-weight:500;margin-bottom:2px}
+.log-meta{font-size:11px;color:var(--muted)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:18px 20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand);transition:border-color .2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--fern);background:#fff}
+.form-textarea{resize:vertical;min-height:70px}
+.btn-cancel{background:var(--sand-dark);border:none;padding:8px 16px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer}
+.empty-state{text-align:center;padding:48px;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:12px}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:6px}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-brand"><div class="nav-icon">🌿</div>Aotearoa Travel — Staff Portal</div>
+  <div class="nav-right">
+    <span class="nav-info" id="nav-name"></span>
+    <span class="role-pill" id="nav-role"></span>
+    <button class="nav-logout" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<div class="tabs" id="tab-bar">
+  <button class="tab-btn active" onclick="showTab('tasks',this)">📋 My Tasks</button>
+</div>
+
+<div class="main">
+
+  <!-- MY TASKS -->
+  <div class="tab-panel active" id="tab-tasks">
+    <div class="panel-header">
+      <div><div class="panel-title">My Tasks</div><div class="panel-sub">Tasks assigned to you — complete them to move leads forward</div></div>
+      <button class="btn-primary" onclick="loadMyTasks()">↻ Refresh</button>
+    </div>
+    <div class="stats-row" id="task-stats"></div>
+    <div id="tasks-content"><div style="text-align:center;padding:40px;color:var(--muted)">Loading...</div></div>
+  </div>
+
+  <!-- ALL TASKS (managers) -->
+  <div class="tab-panel" id="tab-all-tasks">
+    <div class="panel-header">
+      <div><div class="panel-title">All Tasks</div><div class="panel-sub">Tasks across all staff members</div></div>
+      <button class="btn-primary" onclick="openCreateTaskModal()">+ Assign Task</button>
+    </div>
+    <div id="all-tasks-content"><div style="text-align:center;padding:40px;color:var(--muted)">Loading...</div></div>
+  </div>
+
+  <!-- USERS (travellers) -->
+  <div class="tab-panel" id="tab-users">
+    <div class="panel-header">
+      <div><div class="panel-title">Travellers</div><div class="panel-sub">Customer accounts and their bookings</div></div>
+      <button class="btn-primary" onclick="loadUsers()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Wallet</th><th>Bookings</th><th>Consults</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"><tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WALLET TOP-UPS -->
+  <div class="tab-panel" id="tab-wallet">
+    <div class="panel-header">
+      <div><div class="panel-title">Wallet Top-ups</div><div class="panel-sub">Confirm against your bank statement before crediting a customer's wallet</div></div>
+      <button class="btn-primary" onclick="loadTopups()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Customer</th><th>Amount</th><th>Reference</th><th>Requested</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="topups-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AGENTS -->
+  <div class="tab-panel" id="tab-agents">
+    <div class="panel-header">
+      <div><div class="panel-title">Travel Agents</div><div class="panel-sub">Agent accounts, commission rates, subscriptions and payout wallets</div></div>
+      <button class="btn-primary" onclick="loadAgentsFull()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Agency</th><th>Approval</th><th>Active</th><th>Commission</th><th>Monthly Fee</th><th>Wallet</th><th>Packages</th><th>Bookings</th><th>Actions</th></tr></thead>
+        <tbody id="agents-tbody"><tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INFLUENCERS -->
+  <div class="tab-panel" id="tab-influencers">
+    <div class="panel-header">
+      <div><div class="panel-title">Influencers</div><div class="panel-sub">Referral partners, commission rates and payout wallets</div></div>
+      <button class="btn-primary" onclick="loadInfluencers()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Referral Code</th><th>Approval</th><th>Active</th><th>Commission</th><th>Referrals</th><th>Wallet</th><th>Actions</th></tr></thead>
+        <tbody id="influencers-tbody"><tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONTENT (blog posts / destination guides) -->
+  <div class="tab-panel" id="tab-content">
+    <div class="panel-header">
+      <div><div class="panel-title">Content</div><div class="panel-sub">Blog posts and destination guides shown on the site</div></div>
+      <button class="btn-primary" onclick="openCreateArticleModal()">+ New Article</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Type</th><th>Destination</th><th>Status</th><th>Views</th><th>Author</th><th>Actions</th></tr></thead>
+        <tbody id="content-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REVIEWS (UGC moderation) -->
+  <div class="tab-panel" id="tab-reviews">
+    <div class="panel-header">
+      <div><div class="panel-title">Reviews</div><div class="panel-sub">Moderate customer reviews of agents and packages</div></div>
+      <button class="btn-primary" onclick="loadReviewsAdmin()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Reviewer</th><th>Target</th><th>Rating</th><th>Review</th><th>Visible</th><th>Posted</th><th>Actions</th></tr></thead>
+        <tbody id="reviews-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STAFF MANAGEMENT (super admin) -->
+  <div class="tab-panel" id="tab-staff">
+    <div class="panel-header">
+      <div><div class="panel-title">Staff Management</div><div class="panel-sub">Create and manage staff accounts</div></div>
+      <button class="btn-primary" onclick="openCreateStaffModal()">+ Add Staff</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Created By</th><th>Actions</th></tr></thead>
+        <tbody id="staff-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG (super admin) -->
+  <div class="tab-panel" id="tab-activity">
+    <div class="panel-header">
+      <div><div class="panel-title">Activity Log</div><div class="panel-sub">Full audit trail of all staff actions</div></div>
+      <button class="btn-primary" onclick="loadActivity()">↻ Refresh</button>
+    </div>
+    <div class="table-wrap" style="padding:0 20px">
+      <div id="activity-content" style="padding:10px 0"><div style="text-align:center;padding:30px;color:var(--muted)">Loading...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CREATE TASK MODAL -->
+<div class="modal-overlay" id="create-task-modal" onclick="if(event.target===this)closeTaskModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Assign New Task</div><button class="modal-close" onclick="closeTaskModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Assign To *</div><select class="form-select" id="task-assignee"></select></div>
+      <div class="form-group"><div class="form-label">Task Title *</div><input class="form-input" id="task-title" placeholder="e.g. Follow up with customer about Auckland trip"></div>
+      <div class="form-group"><div class="form-label">Description</div><textarea class="form-textarea" id="task-desc" placeholder="Additional details about what needs to be done..."></textarea></div>
+      <div class="form-group"><div class="form-label">Priority</div>
+        <select class="form-select" id="task-priority">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="form-group"><div class="form-label">Due Date</div><input type="date" class="form-input" id="task-due"></div>
+      <div class="form-group"><div class="form-label">Related Lead (optional)</div><select class="form-select" id="task-lead"><option value="">No specific lead</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn-primary" onclick="createTask()">Assign Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE STAFF MODAL -->
+<div class="modal-overlay" id="create-staff-modal" onclick="if(event.target===this)closeStaffModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Staff Member</div><button class="modal-close" onclick="closeStaffModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Full Name *</div><input class="form-input" id="staff-name" placeholder="Staff member's full name"></div>
+      <div class="form-group"><div class="form-label">Email *</div><input type="email" class="form-input" id="staff-email" placeholder="staff@aotearoatravel.com"></div>
+      <div class="form-group"><div class="form-label">Password *</div><input type="password" class="form-input" id="staff-password" placeholder="Temporary password"></div>
+      <div class="form-group"><div class="form-label">Role *</div>
+        <select class="form-select" id="staff-role">
+          <option value="support_staff">Support Staff</option>
+          <option value="sales_manager">Sales Manager</option>
+          <option value="finance">Finance</option>
+          <option value="super_admin">Super Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeStaffModal()">Cancel</button>
+      <button class="btn-primary" onclick="createStaff()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="user-bookings-modal" onclick="if(event.target===this)closeUserBookingsModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="ub-modal-title">Bookings</div><button class="modal-close" onclick="closeUserBookingsModal()">✕</button></div>
+    <div class="modal-body" id="ub-modal-body">Loading...</div>
+    <div class="modal-footer"><button class="btn-cancel" onclick="closeUserBookingsModal()">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="edit-user-modal" onclick="if(event.target===this)closeEditUserModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Edit Traveller</div><button class="modal-close" onclick="closeEditUserModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="edit-user-error" style="color:#dc2626;font-size:12px;margin-bottom:10px;display:none"></div>
+      <div class="form-group"><div class="form-label">Full Name</div><input class="form-input" id="eu-name"></div>
+      <div class="form-group"><div class="form-label">Email</div><input type="email" class="form-input" id="eu-email"></div>
+      <div class="form-group"><div class="form-label">Phone</div><input class="form-input" id="eu-phone" placeholder="—"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEditUserModal()">Cancel</button>
+      <button class="btn-primary" id="eu-save-btn" onclick="saveUserEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="commission-modal" onclick="if(event.target===this)closeCommissionModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Set Agent Terms</div><button class="modal-close" onclick="closeCommissionModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Commission Rate (%) *</div><input type="number" step="0.5" class="form-input" id="comm-rate"></div>
+      <div class="form-group"><div class="form-label">Monthly Fee ($)</div><input type="number" step="1" class="form-input" id="comm-fee"></div>
+      <div class="form-group"><div class="form-label">Subscription Start</div><input type="date" class="form-input" id="comm-start"></div>
+      <div class="form-group"><div class="form-label">Subscription End</div><input type="date" class="form-input" id="comm-end"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCommissionModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveCommission()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payout-modal" onclick="if(event.target===this)closePayoutModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="payout-modal-title">Payout</div><button class="modal-close" onclick="closePayoutModal()">✕</button></div>
+    <div class="modal-body">
+      <div id="payout-error" style="color:#dc2626;font-size:12px;margin-bottom:10px;display:none"></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Record a payout you've already sent outside this system (bank transfer etc). This deducts the amount from their wallet balance here — it does not move any real money.</div>
+      <div class="form-group"><div class="form-label">Wallet Balance</div><div id="payout-balance" style="font-weight:700;color:var(--fern);font-size:15px"></div></div>
+      <div class="form-group"><div class="form-label">Amount ($) *</div><input type="number" step="1" class="form-input" id="payout-amount"></div>
+      <div class="form-group"><div class="form-label">Reference / Note</div><input class="form-input" id="payout-note" placeholder="e.g. bank transfer ref #1234"></div>
+      <div id="payout-monthly-fee-row" style="display:none;border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+        <div class="form-label">Or charge their monthly fee instead</div>
+        <button class="btn-outline" id="payout-charge-fee-btn" onclick="chargeMonthlyFee()" style="margin-top:6px">Charge Monthly Fee (<span id="payout-fee-amount"></span>)</button>
+      </div>
+      <div id="payout-history" style="margin-top:16px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closePayoutModal()">Close</button>
+      <button class="btn-primary" id="payout-save-btn" onclick="savePayout()">Record Payout</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reject-agent-modal" onclick="if(event.target===this)closeRejectAgentModal()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Reject Agent Application</div><button class="modal-close" onclick="closeRejectAgentModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Reason (optional, stored for records)</div><textarea class="form-input" id="reject-agent-reason" style="min-height:80px" placeholder="e.g. Insufficient experience details provided..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeRejectAgentModal()">Cancel</button>
+      <button class="btn-primary" style="background:#dc2626" onclick="confirmRejectAgent()">Confirm Rejection</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="article-modal" onclick="if(event.target===this)closeArticleModal()">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header"><div class="modal-title" id="article-modal-title">New Article</div><button class="modal-close" onclick="closeArticleModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Type *</div>
+        <select class="form-select" id="art-type">
+          <option value="blog">Blog Post</option>
+          <option value="guide">Destination Guide</option>
+        </select>
+      </div>
+      <div class="form-group"><div class="form-label">Title *</div><input class="form-input" id="art-title" placeholder="e.g. 10 Things to Do in Queenstown"></div>
+      <div class="form-group"><div class="form-label">Destination</div><input class="form-input" id="art-dest" placeholder="e.g. Queenstown (optional)"></div>
+      <div class="form-group"><div class="form-label">Cover Emoji</div><input class="form-input" id="art-emoji" placeholder="🌿" value="🌿" style="max-width:80px"></div>
+      <div class="form-group"><div class="form-label">Summary</div><input class="form-input" id="art-summary" placeholder="One-line teaser shown in listings"></div>
+      <div class="form-group"><div class="form-label">Body *</div><textarea class="form-input" id="art-body" rows="8" style="resize:vertical;font-family:inherit" placeholder="Full article content..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeArticleModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveArticle()">Save Draft</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const staffToken = sessionStorage.getItem('staff_token');
+const staffName = sessionStorage.getItem('staff_name');
+const staffRole = sessionStorage.getItem('staff_role');
+const staffId = parseInt(sessionStorage.getItem('staff_id'));
+
+if (!staffToken) window.location.href = 'staff-login.html';
+
+document.getElementById('nav-name').textContent = staffName;
+document.getElementById('nav-role').textContent = (staffRole||'').replace('_',' ');
+
+// Build tab bar based on role
+function buildTabs() {
+  const bar = document.getElementById('tab-bar');
+  let extra = '';
+  if (['super_admin','sales_manager'].includes(staffRole)) {
+    extra += `<button class="tab-btn" onclick="showTab('all-tasks',this)">📊 All Tasks</button>`;
+  }
+  if (['super_admin','sales_manager','support_staff'].includes(staffRole)) {
+    extra += `<button class="tab-btn" onclick="showTab('users',this)">🧳 Travellers</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('wallet',this)">💳 Wallet Top-ups</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('agents',this)">🧑‍💼 Agents</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('influencers',this)">🎤 Influencers</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('content',this)">📝 Content</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('reviews',this)">🚩 Reviews</button>`;
+  }
+  if (staffRole === 'super_admin') {
+    extra += `<button class="tab-btn" onclick="showTab('staff',this)">👥 Staff</button>`;
+    extra += `<button class="tab-btn" onclick="showTab('activity',this)">📜 Activity Log</button>`;
+  }
+  bar.innerHTML = `<button class="tab-btn active" onclick="showTab('tasks',this)">📋 My Tasks</button>${extra}`;
+}
+
+buildTabs();
+
+function doLogout() { sessionStorage.clear(); window.location.href = 'staff-login.html'; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function formatDate(d) {
+  if (!d) return '—';
+  const date = new Date(d);
+  const today = new Date();
+  const diff = Math.floor((date - today) / 86400000);
+  const str = date.toLocaleDateString('en-NZ', {day:'numeric',month:'short',year:'numeric'});
+  if (diff < 0) return `<span style="color:#dc2626;font-weight:600">⚠ ${str} (overdue)</span>`;
+  if (diff === 0) return `<span style="color:#d97706;font-weight:600">Today</span>`;
+  if (diff === 1) return `<span style="color:#d97706">Tomorrow</span>`;
+  return str;
+}
+
+async function loadMyTasks() {
+  try {
+    const res = await fetch(`${API}/tasks/my`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const tasks = await res.json();
+    const pending = tasks.filter(t=>t.status==='pending').length;
+    const inprog = tasks.filter(t=>t.status==='in_progress').length;
+    const done = tasks.filter(t=>t.status==='completed').length;
+    const overdue = tasks.filter(t=>t.due_date && new Date(t.due_date) < new Date() && t.status!=='completed').length;
+    document.getElementById('task-stats').innerHTML = `
+      <div class="stat"><div class="stat-label">Pending</div><div class="stat-value amber">${pending}</div></div>
+      <div class="stat"><div class="stat-label">In Progress</div><div class="stat-value" style="color:#0369a1">${inprog}</div></div>
+      <div class="stat"><div class="stat-label">Completed</div><div class="stat-value green">${done}</div></div>
+      <div class="stat"><div class="stat-label">Overdue</div><div class="stat-value red">${overdue}</div></div>`;
+    const el = document.getElementById('tasks-content');
+    if (!tasks.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">No tasks assigned</div><div>You have no pending tasks right now</div></div>';
+      return;
+    }
+    el.innerHTML = tasks.map(t => `
+      <div class="task-card" id="task-${t.id}">
+        <div class="task-header">
+          <div>
+            <div class="task-title">${esc(t.title)}</div>
+            <div class="task-meta">Assigned by ${esc(t.created_by_name||'Admin')}</div>
+          </div>
+          <div class="task-badges">
+            <span class="priority-badge priority-${t.priority}">${t.priority.toUpperCase()}</span>
+            <span class="status-badge status-${t.status}">${t.status.replace('_',' ')}</span>
+          </div>
+        </div>
+        ${t.lead_name?`<div class="task-lead">
+          <div class="task-lead-name">👤 ${esc(t.lead_name)} ${t.readiness_score?`<span style="background:#dcfce7;color:#166534;font-size:10px;padding:1px 6px;border-radius:6px">${t.readiness_score}/10</span>`:''}
+          </div>
+          <div class="task-lead-meta">📍 ${esc(t.destination||'—')} ${t.lead_email?`· 📧 ${esc(t.lead_email)}`:''} ${t.lead_phone?`· 📞 ${esc(t.lead_phone)}`:''}</div>
+        </div>`:''}
+        ${t.description?`<div class="task-desc">${esc(t.description)}</div>`:''}
+        <div class="task-footer">
+          <div class="task-due">Due: ${formatDate(t.due_date)}</div>
+          <div class="task-actions">
+            ${t.status==='pending'?`<button class="action-btn btn-start" onclick="updateTask(${t.id},'in_progress')">▶ Start</button>`:''}
+            ${t.status!=='completed'?`<button class="action-btn btn-complete" onclick="updateTask(${t.id},'completed')">✓ Complete</button>`:'<span style="color:#166534;font-size:12px;font-weight:600">✓ Done</span>'}
+          </div>
+        </div>
+      </div>`).join('');
+  } catch(e) { document.getElementById('tasks-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">Could not load tasks.</div>'; }
+}
+
+async function loadAllTasks() {
+  try {
+    const res = await fetch(`${API}/tasks/all`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const tasks = await res.json();
+    const el = document.getElementById('all-tasks-content');
+    if (!tasks.length) {
+      el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No tasks yet</div><div>Assign tasks to staff members to get started</div></div>';
+      return;
+    }
+    el.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>Task</th><th>Assigned To</th><th>Lead</th><th>Priority</th><th>Status</th><th>Due</th><th>Actions</th></tr></thead>
+      <tbody>${tasks.map(t=>`<tr>
+        <td><strong>${esc(t.title)}</strong>${t.description?`<br><small style="color:var(--muted)">${esc(t.description.slice(0,60))}...</small>`:''}</td>
+        <td>${esc(t.assigned_to_name||'—')}<br><small style="color:var(--muted)">${esc(t.assigned_to_role||'')}</small></td>
+        <td>${t.lead_name?`${esc(t.lead_name)}<br><small>${esc(t.destination||'')}</small>`:'—'}</td>
+        <td><span class="priority-badge priority-${t.priority}">${t.priority}</span></td>
+        <td><span class="status-badge status-${t.status}">${t.status.replace('_',' ')}</span></td>
+        <td style="white-space:nowrap;font-size:12px">${t.due_date?new Date(t.due_date).toLocaleDateString('en-NZ',{day:'numeric',month:'short'}):'—'}</td>
+        <td><button onclick="deleteTask(${t.id},this)" class="action-btn btn-delete">Delete</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  } catch(e) { document.getElementById('all-tasks-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">Could not load tasks.</div>'; }
+}
+
+async function loadStaff() {
+  try {
+    const res = await fetch(`${API}/staff/list`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const staff = await res.json();
+    document.getElementById('staff-tbody').innerHTML = staff.map(s=>`<tr>
+      <td><strong>${esc(s.name)}</strong></td>
+      <td>${esc(s.email)}</td>
+      <td><span class="role-tag role-${s.role}">${s.role.replace('_',' ')}</span></td>
+      <td><span class="active-dot ${s.is_active?'dot-active':'dot-inactive'}"></span>${s.is_active?'Active':'Inactive'}</td>
+      <td style="font-size:12px">${s.last_login?new Date(s.last_login).toLocaleDateString('en-NZ'):'Never'}</td>
+      <td style="font-size:12px">${esc(s.created_by_name||'System')}</td>
+      <td>
+        ${s.is_active?`<button onclick="toggleStaff(${s.id},false,this)" class="action-btn btn-delete">Deactivate</button>`:
+        `<button onclick="toggleStaff(${s.id},true,this)" class="action-btn btn-complete">Activate</button>`}
+        <button onclick="deleteStaff(${s.id},this)" class="action-btn btn-delete">Delete</button>
+      </td>
+    </tr>`).join('');
+  } catch(e) {}
+}
+
+async function loadActivity() {
+  try {
+    const res = await fetch(`${API}/activity-log`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const logs = await res.json();
+    const icons = {created_task:'📋',task_completed:'✅',task_in_progress:'▶',created_staff:'👤',deactivated_staff:'🚫',task_pending:'⏸'};
+    document.getElementById('activity-content').innerHTML = logs.map(l=>`
+      <div class="log-item">
+        <div class="log-icon">${icons[l.action]||'📝'}</div>
+        <div>
+          <div class="log-action"><strong>${esc(l.staff_name||'System')}</strong> — ${esc(l.action.replace(/_/g,' '))}</div>
+          ${l.details?`<div style="font-size:12px;color:var(--text);margin-top:2px">${esc(l.details)}</div>`:''}
+          <div class="log-meta">${new Date(l.created_at).toLocaleString('en-NZ')} · ${esc(l.role||'')}</div>
+        </div>
+      </div>`).join('') || '<div style="text-align:center;padding:30px;color:var(--muted)">No activity yet</div>';
+  } catch(e) {}
+}
+
+async function updateTask(id, status) {
+  try {
+    await fetch(`${API}/tasks/${id}/status`, {method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`}, body: JSON.stringify({status})});
+    loadMyTasks();
+  } catch(e) { alert('Failed to update task'); }
+}
+
+async function deleteTask(id, btn) {
+  if (!confirm('Delete this task?')) return;
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/tasks/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadAllTasks();
+  } catch(e) { alert('Failed to delete'); btn.disabled = false; }
+}
+
+async function toggleStaff(id, activate, btn) {
+  btn.disabled = true;
+  try {
+    const action = activate ? 'activate' : 'deactivate';
+    await fetch(`${API}/staff/${id}/${action}`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadStaff();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteStaff(id, btn) {
+  if (!confirm('Permanently delete this staff account?')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/staff/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadStaff();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+// ── TRAVELLERS ──
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API}/admin/users`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const users = await res.json();
+    document.getElementById('users-tbody').innerHTML = users.map(u=>`<tr>
+      <td><strong>${esc(u.name)}</strong></td>
+      <td>${esc(u.email)}</td>
+      <td>${esc(u.phone||'—')}</td>
+      <td style="font-weight:600;color:var(--fern)">$${(u.wallet_balance||0).toFixed(2)}</td>
+      <td><button class="action-btn btn-edit" onclick="viewUserBookings(${u.id},'${esc(u.name).replace(/'/g,"\\'")}')">${u.booking_count} bookings</button></td>
+      <td>${u.consultancy_count}</td>
+      <td><span class="active-dot ${u.is_active?'dot-active':'dot-inactive'}"></span>${u.is_active?'Active':'Suspended'}</td>
+      <td style="font-size:12px">${u.created_at?new Date(u.created_at).toLocaleDateString('en-NZ'):'-'}</td>
+      <td>
+        <button onclick='openEditUserModal(${u.id},${JSON.stringify(u.name)},${JSON.stringify(u.email)},${JSON.stringify(u.phone||"")})' class="action-btn btn-edit">Edit</button>
+        ${u.is_active?`<button onclick="toggleUser(${u.id},false,this)" class="action-btn btn-delete">Suspend</button>`:
+        `<button onclick="toggleUser(${u.id},true,this)" class="action-btn btn-complete">Reactivate</button>`}
+        <button onclick="deleteUser(${u.id},this)" class="action-btn btn-delete">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted)">No travellers yet</td></tr>';
+  } catch(e) {}
+}
+
+let editUserId = null;
+function openEditUserModal(id, name, email, phone) {
+  editUserId = id;
+  document.getElementById('edit-user-error').style.display = 'none';
+  document.getElementById('eu-name').value = name || '';
+  document.getElementById('eu-email').value = email || '';
+  document.getElementById('eu-phone').value = phone || '';
+  document.getElementById('eu-save-btn').disabled = false;
+  document.getElementById('eu-save-btn').textContent = 'Save Changes';
+  document.getElementById('edit-user-modal').classList.add('open');
+}
+function closeEditUserModal() { document.getElementById('edit-user-modal').classList.remove('open'); editUserId = null; }
+
+async function saveUserEdit() {
+  if (!editUserId) return;
+  const name = document.getElementById('eu-name').value.trim();
+  const email = document.getElementById('eu-email').value.trim();
+  const phone = document.getElementById('eu-phone').value.trim();
+  const errEl = document.getElementById('edit-user-error');
+  const btn = document.getElementById('eu-save-btn');
+  errEl.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const res = await fetch(`${API}/admin/users/${editUserId}`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${staffToken}`},
+      body: JSON.stringify({name, email, phone})
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to update traveller');
+    closeEditUserModal();
+    loadUsers();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
+}
+
+// ── WALLET TOP-UPS ──
+async function loadTopups() {
+  try {
+    const res = await fetch(`${API}/admin/wallet/topups`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const list = await res.json();
+    document.getElementById('topups-tbody').innerHTML = list.map(t=>`<tr>
+      <td><strong>${esc(t.user_name)}</strong><br><small>${esc(t.user_email)}</small></td>
+      <td style="font-weight:600">$${t.amount.toFixed(2)}</td>
+      <td style="font-size:12px">${esc(t.method_note||'—')}</td>
+      <td style="font-size:12px">${new Date(t.created_at).toLocaleString('en-NZ')}</td>
+      <td><span class="role-tag role-${t.status}">${t.status}</span></td>
+      <td>
+        ${t.status==='pending'?`<button class="action-btn btn-complete" onclick="confirmTopup(${t.id},this)">Confirm</button><button class="action-btn btn-delete" onclick="rejectTopup(${t.id},this)">Reject</button>`:'<span style="color:var(--muted);font-size:12px">Done</span>'}
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No top-up requests</td></tr>';
+  } catch(e) {}
+}
+
+async function confirmTopup(id, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/wallet/topups/${id}/confirm`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadTopups();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+async function rejectTopup(id, btn) {
+  if (!confirm('Reject this top-up request?')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/wallet/topups/${id}/reject`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadTopups();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+async function toggleUser(id, activate, btn) {
+  btn.disabled = true;
+  try {
+    const action = activate ? 'reactivate' : 'suspend';
+    await fetch(`${API}/admin/users/${id}/${action}`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadUsers();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteUser(id, btn) {
+  if (!confirm('Permanently delete this traveller account? This cannot be undone.')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/users/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadUsers();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+async function viewUserBookings(id, name) {
+  document.getElementById('ub-modal-title').textContent = `${name}'s Bookings`;
+  document.getElementById('ub-modal-body').innerHTML = 'Loading...';
+  document.getElementById('user-bookings-modal').classList.add('open');
+  try {
+    const res = await fetch(`${API}/admin/users/${id}/bookings`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const bookings = await res.json();
+    document.getElementById('ub-modal-body').innerHTML = bookings.length ? bookings.map(b=>`
+      <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><strong>${esc(b.title)}</strong><div style="font-size:12px;color:var(--muted)">${esc(b.destination||'')} · ${b.travellers||1} traveller${b.travellers>1?'s':''}</div></div>
+          <span class="role-tag role-${b.status}">${b.status}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${b.total_price?`$${parseFloat(b.total_price).toLocaleString()} · `:''}${b.booked_at?new Date(b.booked_at).toLocaleDateString('en-NZ'):''}${b.refund_status&&b.refund_status!=='none'?` · Refund: ${b.refund_status}`:''}</div>
+        ${b.status!=='cancelled'&&b.status!=='completed'?`<button class="action-btn btn-delete" style="margin-top:8px" onclick="cancelBookingAdmin(${b.id},${id},'${esc(name).replace(/'/g,"\\'")}',this)">Cancel & Refund</button>`:''}
+      </div>`).join('') : '<div style="text-align:center;padding:20px;color:var(--muted)">No bookings</div>';
+  } catch(e) { document.getElementById('ub-modal-body').innerHTML = 'Could not load bookings.'; }
+}
+
+async function cancelBookingAdmin(bookingId, userId, userName, btn) {
+  const reason = prompt('Reason for cancellation (optional):') || null;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/bookings/${bookingId}/cancel`, {
+      method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({reason})
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    viewUserBookings(userId, userName);
+    loadUsers();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+function closeUserBookingsModal() { document.getElementById('user-bookings-modal').classList.remove('open'); }
+
+// ── AGENTS ──
+let commissionAgentId = null;
+async function loadAgentsFull() {
+  try {
+    const res = await fetch(`${API}/admin/agents/full`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const agents = await res.json();
+    document.getElementById('agents-tbody').innerHTML = agents.map(a=>`<tr>
+      <td><strong>${esc(a.name)}</strong><br><small>${esc(a.email)}</small></td>
+      <td>${esc(a.agency_name||'—')}</td>
+      <td><span class="role-tag role-${a.status}">${a.status}</span>${a.status==='rejected'&&a.rejection_reason?`<br><small style="color:var(--muted)">${esc(a.rejection_reason)}</small>`:''}</td>
+      <td><span class="active-dot ${a.is_active?'dot-active':'dot-inactive'}"></span>${a.is_active?'Active':'Suspended'}</td>
+      <td>${a.commission_rate!=null?a.commission_rate+'%':'—'}</td>
+      <td>$${(a.monthly_fee||0).toFixed(2)}</td>
+      <td style="font-weight:600;color:var(--fern)">$${(a.wallet_balance||0).toFixed(2)}</td>
+      <td>${a.package_count}</td>
+      <td>${a.booking_count}</td>
+      <td>
+        ${a.status!=='approved'?`<button class="action-btn btn-complete" onclick="approveAgent(${a.id})">Approve</button>`:''}
+        ${a.status!=='rejected'?`<button class="action-btn btn-delete" onclick="startRejectAgent(${a.id})">Reject</button>`:''}
+        <button class="action-btn btn-edit" onclick="openCommissionModal(${a.id},${a.commission_rate||10},${a.monthly_fee||0},'${a.subscription_start||''}','${a.subscription_end||''}')">Terms</button>
+        <button class="action-btn btn-complete" onclick='openPayoutModal("agent",${a.id},${JSON.stringify(a.name)},${a.wallet_balance||0},${a.monthly_fee||0})'>Payout</button>
+        ${a.is_active?`<button onclick="toggleAgent(${a.id},false,this)" class="action-btn btn-delete">Suspend</button>`:
+        `<button onclick="toggleAgent(${a.id},true,this)" class="action-btn btn-complete">Reactivate</button>`}
+        <button onclick="deleteAgent(${a.id},this)" class="action-btn btn-delete">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">No agents yet</td></tr>';
+  } catch(e) {}
+}
+
+async function approveAgent(id) {
+  try {
+    const res = await fetch(`${API}/admin/agents/${id}/approve`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadAgentsFull();
+  } catch(e) { alert('Failed to approve: ' + e.message); }
+}
+
+let rejectingAgentId = null;
+function startRejectAgent(id) {
+  rejectingAgentId = id;
+  document.getElementById('reject-agent-reason').value = '';
+  document.getElementById('reject-agent-modal').classList.add('open');
+}
+function closeRejectAgentModal() {
+  document.getElementById('reject-agent-modal').classList.remove('open');
+  rejectingAgentId = null;
+}
+async function confirmRejectAgent() {
+  const reason = document.getElementById('reject-agent-reason').value.trim();
+  try {
+    const res = await fetch(`${API}/admin/agents/${rejectingAgentId}/reject`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({reason: reason || null})
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    closeRejectAgentModal();
+    loadAgentsFull();
+  } catch(e) { alert('Failed to reject: ' + e.message); }
+}
+
+async function toggleAgent(id, activate, btn) {
+  btn.disabled = true;
+  try {
+    const action = activate ? 'reactivate' : 'suspend';
+    await fetch(`${API}/admin/agents/${id}/${action}`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadAgentsFull();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteAgent(id, btn) {
+  if (!confirm('Permanently delete this agent account and all their packages? This cannot be undone.')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/agents/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadAgentsFull();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+function openCommissionModal(id, rate, fee, start, end) {
+  commissionAgentId = id;
+  document.getElementById('comm-rate').value = rate;
+  document.getElementById('comm-fee').value = fee;
+  document.getElementById('comm-start').value = start;
+  document.getElementById('comm-end').value = end;
+  document.getElementById('commission-modal').classList.add('open');
+}
+function closeCommissionModal() { document.getElementById('commission-modal').classList.remove('open'); commissionAgentId = null; }
+
+async function saveCommission() {
+  const rate = parseFloat(document.getElementById('comm-rate').value);
+  if (isNaN(rate)) { alert('Enter a valid commission rate'); return; }
+  const fee = parseFloat(document.getElementById('comm-fee').value);
+  try {
+    const res = await fetch(`${API}/admin/agents/${commissionAgentId}/commission`, {
+      method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({
+        commission_rate: rate,
+        monthly_fee: isNaN(fee) ? null : fee,
+        subscription_start: document.getElementById('comm-start').value || null,
+        subscription_end: document.getElementById('comm-end').value || null
+      })
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    closeCommissionModal();
+    loadAgentsFull();
+  } catch(e) { alert(e.message); }
+}
+
+// ── PAYOUTS ──
+let payoutTarget = null; // {kind: 'agent'|'influencer', id}
+async function openPayoutModal(kind, id, name, balance, monthlyFee) {
+  payoutTarget = {kind, id};
+  document.getElementById('payout-modal-title').textContent = `Payout — ${name}`;
+  document.getElementById('payout-error').style.display = 'none';
+  document.getElementById('payout-balance').textContent = `$${balance.toFixed(2)}`;
+  document.getElementById('payout-amount').value = balance > 0 ? balance.toFixed(2) : '';
+  document.getElementById('payout-note').value = '';
+  document.getElementById('payout-save-btn').disabled = false;
+  document.getElementById('payout-save-btn').textContent = 'Record Payout';
+  const feeRow = document.getElementById('payout-monthly-fee-row');
+  if (kind === 'agent' && monthlyFee > 0) {
+    feeRow.style.display = 'block';
+    document.getElementById('payout-fee-amount').textContent = `$${monthlyFee.toFixed(2)}`;
+  } else {
+    feeRow.style.display = 'none';
+  }
+  document.getElementById('payout-modal').classList.add('open');
+  loadPayoutHistory();
+}
+function closePayoutModal() { document.getElementById('payout-modal').classList.remove('open'); payoutTarget = null; }
+
+async function loadPayoutHistory() {
+  if (!payoutTarget) return;
+  const el = document.getElementById('payout-history');
+  el.innerHTML = '<div style="font-size:12px;color:var(--muted)">Loading history...</div>';
+  try {
+    const path = payoutTarget.kind === 'agent' ? 'agents' : 'influencers';
+    const res = await fetch(`${API}/admin/${path}/${payoutTarget.id}/payouts`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const list = await res.json();
+    if (!list.length) { el.innerHTML = '<div style="font-size:12px;color:var(--muted)">No payouts recorded yet.</div>'; return; }
+    el.innerHTML = `<div class="form-label" style="margin-bottom:6px">History</div>` + list.map(p => `
+      <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)">
+        <div>${p.type==='monthly_fee_charge'?'Monthly fee':'Payout'}${p.method_note?` · ${esc(p.method_note)}`:''}<br><small style="color:var(--muted)">${new Date(p.created_at).toLocaleString('en-NZ')} · ${esc(p.staff_name||'—')}</small></div>
+        <div style="font-weight:600">$${parseFloat(p.amount).toFixed(2)}</div>
+      </div>`).join('');
+  } catch(e) { el.innerHTML = '<div style="font-size:12px;color:var(--muted)">Could not load history.</div>'; }
+}
+
+async function savePayout() {
+  if (!payoutTarget) return;
+  const amount = parseFloat(document.getElementById('payout-amount').value);
+  const method_note = document.getElementById('payout-note').value.trim();
+  const errEl = document.getElementById('payout-error');
+  const btn = document.getElementById('payout-save-btn');
+  errEl.style.display = 'none';
+  if (isNaN(amount) || amount <= 0) { errEl.textContent = 'Enter a valid amount'; errEl.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Recording...';
+  try {
+    const path = payoutTarget.kind === 'agent' ? 'agents' : 'influencers';
+    const res = await fetch(`${API}/admin/${path}/${payoutTarget.id}/payout`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${staffToken}`},
+      body: JSON.stringify({amount, method_note: method_note || null})
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to record payout');
+    if (payoutTarget.kind === 'agent') loadAgentsFull(); else loadInfluencers();
+    closePayoutModal();
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Record Payout';
+  }
+}
+
+async function chargeMonthlyFee() {
+  if (!payoutTarget || payoutTarget.kind !== 'agent') return;
+  const btn = document.getElementById('payout-charge-fee-btn');
+  btn.disabled = true; btn.textContent = 'Charging...';
+  try {
+    const res = await fetch(`${API}/admin/agents/${payoutTarget.id}/charge-monthly-fee`, {method: 'POST', headers: {'Authorization': `Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadAgentsFull();
+    closePayoutModal();
+  } catch(e) {
+    alert(e.message);
+    btn.disabled = false; btn.textContent = `Charge Monthly Fee (${document.getElementById('payout-fee-amount').textContent})`;
+  }
+}
+
+// ── INFLUENCERS ──
+async function loadInfluencers() {
+  try {
+    const res = await fetch(`${API}/admin/influencers`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const list = await res.json();
+    document.getElementById('influencers-tbody').innerHTML = list.map(i=>`<tr>
+      <td><strong>${esc(i.name)}</strong><br><small>${esc(i.email)}</small></td>
+      <td><code>${esc(i.referral_code)}</code></td>
+      <td><span class="role-tag role-${i.status}">${i.status}</span></td>
+      <td><span class="active-dot ${i.is_active?'dot-active':'dot-inactive'}"></span>${i.is_active?'Active':'Suspended'}</td>
+      <td>${i.commission_rate}%</td>
+      <td>${i.referral_count}</td>
+      <td style="font-weight:600;color:var(--fern)">$${(i.wallet_balance||0).toFixed(2)}</td>
+      <td>
+        ${i.status==='pending'?`<button class="action-btn btn-complete" onclick="approveInfluencer(${i.id},this)">Approve</button><button class="action-btn btn-delete" onclick="rejectInfluencer(${i.id},this)">Reject</button>`:''}
+        ${i.status==='approved'?`<button class="action-btn btn-edit" onclick="openInfCommissionModal(${i.id},${i.commission_rate})">Rate</button>`:''}
+        ${i.status==='approved'?`<button class="action-btn btn-complete" onclick='openPayoutModal("influencer",${i.id},${JSON.stringify(i.name)},${i.wallet_balance||0},0)'>Payout</button>`:''}
+        ${i.status==='approved'?(i.is_active?`<button onclick="toggleInfluencer(${i.id},false,this)" class="action-btn btn-delete">Suspend</button>`:
+        `<button onclick="toggleInfluencer(${i.id},true,this)" class="action-btn btn-complete">Reactivate</button>`):''}
+        <button onclick="deleteInfluencer(${i.id},this)" class="action-btn btn-delete">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">No influencers yet</td></tr>';
+  } catch(e) {}
+}
+
+async function approveInfluencer(id, btn) {
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/influencers/${id}/approve`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadInfluencers();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function rejectInfluencer(id, btn) {
+  const reason = prompt('Reason for rejection (optional):') || null;
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/influencers/${id}/reject`, {
+      method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({reason})
+    });
+    loadInfluencers();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function toggleInfluencer(id, activate, btn) {
+  btn.disabled = true;
+  try {
+    const action = activate ? 'reactivate' : 'suspend';
+    await fetch(`${API}/admin/influencers/${id}/${action}`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadInfluencers();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteInfluencer(id, btn) {
+  if (!confirm('Permanently delete this influencer account?')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/influencers/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadInfluencers();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+let commissionInfluencerId = null;
+function openInfCommissionModal(id, rate) {
+  commissionInfluencerId = id;
+  const r = prompt('New commission rate (%) for this influencer:', rate);
+  if (r === null) return;
+  const rate2 = parseFloat(r);
+  if (isNaN(rate2)) { alert('Enter a valid number'); return; }
+  fetch(`${API}/admin/influencers/${id}/commission`, {
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+    body: JSON.stringify({commission_rate: rate2})
+  }).then(res => { if (res.ok) loadInfluencers(); else alert('Failed to update'); });
+}
+
+// ── CONTENT (blog/guides) ──
+let editingArticleId = null;
+async function loadContent() {
+  try {
+    const res = await fetch(`${API}/admin/content`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const articles = await res.json();
+    document.getElementById('content-tbody').innerHTML = articles.map(a=>`<tr>
+      <td><strong>${esc(a.title)}</strong></td>
+      <td>${a.type==='guide'?'📍 Guide':'📰 Blog'}</td>
+      <td>${esc(a.destination||'—')}</td>
+      <td><span class="active-dot ${a.status==='published'?'dot-active':'dot-inactive'}"></span>${a.status==='published'?'Published':'Draft'}</td>
+      <td>${a.view_count}</td>
+      <td style="font-size:12px">${esc(a.author_name||'—')}</td>
+      <td>
+        <button class="action-btn btn-edit" onclick="openEditArticleModal(${a.id})">Edit</button>
+        ${a.status==='published'?`<button class="action-btn btn-delete" onclick="unpublishArticle(${a.id},this)">Unpublish</button>`:
+        `<button class="action-btn btn-complete" onclick="publishArticle(${a.id},this)">Publish</button>`}
+        <button class="action-btn btn-delete" onclick="deleteArticle(${a.id},this)">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No articles yet</td></tr>';
+  } catch(e) {}
+}
+
+function openCreateArticleModal() {
+  editingArticleId = null;
+  document.getElementById('article-modal-title').textContent = 'New Article';
+  document.getElementById('art-type').value = 'blog';
+  document.getElementById('art-title').value = '';
+  document.getElementById('art-dest').value = '';
+  document.getElementById('art-emoji').value = '🌿';
+  document.getElementById('art-summary').value = '';
+  document.getElementById('art-body').value = '';
+  document.getElementById('article-modal').classList.add('open');
+}
+
+async function openEditArticleModal(id) {
+  try {
+    const res = await fetch(`${API}/admin/content/${id}`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const a = await res.json();
+    editingArticleId = id;
+    document.getElementById('article-modal-title').textContent = 'Edit Article';
+    document.getElementById('art-type').value = a.type;
+    document.getElementById('art-title').value = a.title;
+    document.getElementById('art-dest').value = a.destination || '';
+    document.getElementById('art-emoji').value = a.cover_emoji || '🌿';
+    document.getElementById('art-summary').value = a.summary || '';
+    document.getElementById('art-body').value = a.body || '';
+    document.getElementById('article-modal').classList.add('open');
+  } catch(e) { alert('Failed to load article'); }
+}
+
+function closeArticleModal() { document.getElementById('article-modal').classList.remove('open'); editingArticleId = null; }
+
+async function saveArticle() {
+  const title = document.getElementById('art-title').value.trim();
+  const body = document.getElementById('art-body').value.trim();
+  if (!title || !body) { alert('Title and body are required'); return; }
+  const payload = {
+    type: document.getElementById('art-type').value,
+    title,
+    destination: document.getElementById('art-dest').value.trim() || null,
+    cover_emoji: document.getElementById('art-emoji').value.trim() || '🌿',
+    summary: document.getElementById('art-summary').value.trim() || null,
+    body
+  };
+  try {
+    const url = editingArticleId ? `${API}/admin/content/${editingArticleId}` : `${API}/admin/content`;
+    const res = await fetch(url, {
+      method: editingArticleId ? 'PUT' : 'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    closeArticleModal();
+    loadContent();
+  } catch(e) { alert(e.message); }
+}
+
+async function publishArticle(id, btn) {
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/content/${id}/publish`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadContent();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function unpublishArticle(id, btn) {
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/content/${id}/unpublish`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadContent();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteArticle(id, btn) {
+  if (!confirm('Permanently delete this article?')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/content/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadContent();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+// ── REVIEWS (UGC moderation) ──
+async function loadReviewsAdmin() {
+  try {
+    const res = await fetch(`${API}/admin/reviews`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    const reviews = await res.json();
+    document.getElementById('reviews-tbody').innerHTML = reviews.map(r=>`<tr>
+      <td>${esc(r.reviewer_name||'Unknown')}</td>
+      <td style="font-size:12px">${r.agent_name?'🧑‍💼 '+esc(r.agent_name):''}${r.package_title?'📦 '+esc(r.package_title):''}</td>
+      <td>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</td>
+      <td style="max-width:260px"><strong>${esc(r.title||'')}</strong><div style="color:var(--muted)">${esc(r.comment||'')}</div></td>
+      <td><span class="active-dot ${r.is_approved?'dot-active':'dot-inactive'}"></span>${r.is_approved?'Visible':'Hidden'}</td>
+      <td style="font-size:12px">${new Date(r.created_at).toLocaleDateString('en-NZ')}</td>
+      <td>
+        <button class="action-btn ${r.is_approved?'btn-delete':'btn-complete'}" onclick="toggleReview(${r.id},this)">${r.is_approved?'Hide':'Unhide'}</button>
+        <button class="action-btn btn-delete" onclick="deleteReview(${r.id},this)">Delete</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">No reviews yet</td></tr>';
+  } catch(e) {}
+}
+
+async function toggleReview(id, btn) {
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/reviews/${id}/toggle`, {method:'POST', headers:{'Authorization':`Bearer ${staffToken}`}});
+    loadReviewsAdmin();
+  } catch(e) { alert('Failed'); btn.disabled = false; }
+}
+
+async function deleteReview(id, btn) {
+  if (!confirm('Permanently delete this review?')) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/admin/reviews/${id}`, {method:'DELETE', headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
+    loadReviewsAdmin();
+  } catch(e) { alert(e.message); btn.disabled = false; }
+}
+
+// MODALS
+let staffList = [];
+async function openCreateTaskModal() {
+  // Load staff and leads for dropdowns
+  try {
+    const [sRes, lRes] = await Promise.all([
+      fetch(`${API}/staff/list`, {headers:{'Authorization':`Bearer ${staffToken}`}}),
+      fetch(`${API}/admin/leads`, {headers:{'X-Admin-Password':'qwertyuiop'}})
+    ]);
+    staffList = await sRes.json();
+    const leads = await lRes.json();
+    document.getElementById('task-assignee').innerHTML = staffList.filter(s=>s.is_active).map(s=>`<option value="${s.id}">${s.name} (${s.role.replace('_',' ')})</option>`).join('');
+    document.getElementById('task-lead').innerHTML = '<option value="">No specific lead</option>' + leads.slice(0,50).map(l=>`<option value="${l.id}">${esc(l.name||'Unknown')} — ${esc(l.destination||'')}</option>`).join('');
+  } catch(e) {}
+  document.getElementById('create-task-modal').classList.add('open');
+}
+function closeTaskModal() { document.getElementById('create-task-modal').classList.remove('open'); }
+
+async function createTask() {
+  const title = document.getElementById('task-title').value.trim();
+  const assigned_to = parseInt(document.getElementById('task-assignee').value);
+  if (!title || !assigned_to) { alert('Please fill in title and assignee'); return; }
+  const btn = event.target; btn.disabled = true; btn.textContent = 'Assigning...';
+  try {
+    await fetch(`${API}/tasks`, {method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({
+        title, assigned_to,
+        description: document.getElementById('task-desc').value.trim() || null,
+        priority: document.getElementById('task-priority').value,
+        due_date: document.getElementById('task-due').value || null,
+        lead_id: parseInt(document.getElementById('task-lead').value) || null
+      })
+    });
+    closeTaskModal();
+    loadAllTasks();
+  } catch(e) { alert('Failed to create task'); }
+  finally { btn.disabled = false; btn.textContent = 'Assign Task'; }
+}
+
+function openCreateStaffModal() { document.getElementById('create-staff-modal').classList.add('open'); }
+function closeStaffModal() { document.getElementById('create-staff-modal').classList.remove('open'); }
+
+async function createStaff() {
+  const name = document.getElementById('staff-name').value.trim();
+  const email = document.getElementById('staff-email').value.trim();
+  const password = document.getElementById('staff-password').value;
+  const role = document.getElementById('staff-role').value;
+  if (!name || !email || !password) { alert('Please fill in all required fields'); return; }
+  const btn = event.target; btn.disabled = true; btn.textContent = 'Creating...';
+  try {
+    const res = await fetch(`${API}/staff/create`, {method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({name, email, password, role})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed');
+    closeStaffModal();
+    loadStaff();
+    alert(`✅ Staff account created for ${name}`);
+  } catch(e) { alert('Failed: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Create Account'; }
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab==='all-tasks') loadAllTasks();
+  if (tab==='users') loadUsers();
+  if (tab==='wallet') loadTopups();
+  if (tab==='agents') loadAgentsFull();
+  if (tab==='influencers') loadInfluencers();
+  if (tab==='content') loadContent();
+  if (tab==='reviews') loadReviewsAdmin();
+  if (tab==='staff') loadStaff();
+  if (tab==='activity') loadActivity();
+}
+
+loadMyTasks();
+</script>
+</body>
+</html>

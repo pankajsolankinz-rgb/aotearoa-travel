@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — Aotearoa Travel Agent Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--fern-pale:#e8f5ee;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px}
+.nav-icon{background:var(--gold);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-right{display:flex;gap:10px;align-items:center}
+.nav-link{color:rgba(255,255,255,.7);font-size:13px;text-decoration:none}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.main{max-width:1100px;margin:0 auto;padding:28px}
+.page-title{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);text-align:center}
+.stat-icon{font-size:24px;margin-bottom:8px}
+.stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--fern);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px}
+.chart-wrap{position:relative;height:220px}
+.pkg-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.pkg-row:last-child{border-bottom:none}
+.pkg-name{font-weight:600;font-size:13px;margin-bottom:2px}
+.pkg-dest{font-size:12px;color:var(--muted)}
+.pkg-stats{display:flex;gap:14px;text-align:right}
+.pkg-stat-val{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--fern)}
+.pkg-stat-label{font-size:10px;color:var(--muted);text-transform:uppercase}
+.stars{color:#d4a843;font-size:14px}
+.review-card{background:var(--sand);border-radius:10px;padding:14px;margin-bottom:10px}
+.review-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.reviewer{font-weight:600;font-size:13px}
+.review-date{font-size:11px;color:var(--muted)}
+.review-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.review-comment{font-size:13px;color:var(--muted);line-height:1.55}
+.rating-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rating-bar-label{font-size:12px;width:40px;text-align:right;flex-shrink:0}
+.rating-bar-wrap{flex:1;background:var(--sand-dark);border-radius:4px;height:8px;overflow:hidden}
+.rating-bar{height:8px;background:var(--gold);border-radius:4px;transition:width .5s}
+.rating-bar-count{font-size:11px;color:var(--muted);width:24px;flex-shrink:0}
+.empty-state{text-align:center;padding:40px;color:var(--muted)}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(3,1fr)}.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="navbar">
+  <div class="nav-brand"><div class="nav-icon">🌿</div>Aotearoa Travel — Analytics</div>
+  <div class="nav-right">
+    <a class="nav-link" href="/agent-portal.html">← Back to Portal</a>
+    <button class="nav-logout" onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-title">Your Analytics</div>
+  <div class="page-sub">Performance overview for your packages and consultancy services</div>
+
+  <div class="stats-row" id="stats-row">
+    <div class="stat"><div class="stat-icon">📦</div><div class="stat-value" id="s-pkgs">—</div><div class="stat-label">Packages</div></div>
+    <div class="stat"><div class="stat-icon">🎫</div><div class="stat-value" id="s-bookings">—</div><div class="stat-label">Bookings</div></div>
+    <div class="stat"><div class="stat-icon">💰</div><div class="stat-value" id="s-revenue">—</div><div class="stat-label">Total Revenue (NZD)</div></div>
+    <div class="stat"><div class="stat-icon">💬</div><div class="stat-value" id="s-consult">—</div><div class="stat-label">Consultancy Requests</div></div>
+    <div class="stat"><div class="stat-icon">⭐</div><div class="stat-value" id="s-rating">—</div><div class="stat-label">Avg Rating</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Monthly Revenue</div>
+      <div class="chart-wrap"><canvas id="revenue-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Bookings by Package</div>
+      <div class="chart-wrap"><canvas id="bookings-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Package Performance</div>
+      <div id="pkg-list"><div class="empty-state">Loading...</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Customer Reviews</div>
+      <div id="reviews-summary"></div>
+      <div id="reviews-list"><div class="empty-state">Loading reviews...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const agentToken = sessionStorage.getItem('agent_token');
+const agentId = sessionStorage.getItem('agent_id');
+if (!agentToken) window.location.href = 'agent-portal.html';
+
+function logout() { sessionStorage.clear(); window.location.href = 'agent-portal.html'; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stars(n) { return '★'.repeat(Math.round(n||0)) + '☆'.repeat(5-Math.round(n||0)); }
+
+async function loadAnalytics() {
+  try {
+    const res = await fetch(`${API}/agents/analytics`, {headers:{'Authorization':`Bearer ${agentToken}`}});
+    const data = await res.json();
+    const o = data.overall;
+    document.getElementById('s-pkgs').textContent = data.packages.length;
+    document.getElementById('s-bookings').textContent = o.total_bookings || 0;
+    document.getElementById('s-revenue').textContent = o.total_revenue ? `$${parseFloat(o.total_revenue).toLocaleString()}` : '$0';
+    document.getElementById('s-consult').textContent = o.consultancy_requests || 0;
+    document.getElementById('s-rating').textContent = o.avg_rating ? `${o.avg_rating}★` : '—';
+    renderMonthlyChart(data.monthly);
+    renderBookingsChart(data.packages);
+    renderPackages(data.packages);
+  } catch(e) { console.error(e); }
+}
+
+async function loadReviews() {
+  try {
+    const res = await fetch(`${API}/reviews/agent/${agentId}`);
+    const data = await res.json();
+    const s = data.stats;
+    const total = parseInt(s.count) || 0;
+    if (total === 0) {
+      document.getElementById('reviews-summary').innerHTML = '';
+      document.getElementById('reviews-list').innerHTML = '<div class="empty-state">No reviews yet. Reviews appear here once customers submit them.</div>';
+      return;
+    }
+    const avg = parseFloat(s.avg_rating) || 0;
+    document.getElementById('reviews-summary').innerHTML = `
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <div style="text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:var(--fern);line-height:1">${avg}</div>
+          <div style="color:#d4a843;font-size:18px;margin:4px 0">${stars(avg)}</div>
+          <div style="font-size:11px;color:var(--muted)">${total} review${total!==1?'s':''}</div>
+        </div>
+        <div style="flex:1">
+          ${[{n:5,count:parseInt(s.five_star)||0},{n:4,count:parseInt(s.four_star)||0},{n:3,count:parseInt(s.three_star)||0},{n:2,count:parseInt(s.low_star)||0},{n:1,count:0}].map(b=>`
+            <div class="rating-bar-row">
+              <div class="rating-bar-label">${b.n}★</div>
+              <div class="rating-bar-wrap"><div class="rating-bar" style="width:${total?(b.count/total*100):0}%"></div></div>
+              <div class="rating-bar-count">${b.count}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    document.getElementById('reviews-list').innerHTML = data.reviews.slice(0,5).map(r=>`
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer">${esc(r.reviewer_name)}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="color:#d4a843;font-size:13px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+            <span class="review-date">${new Date(r.created_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'})}</span>
+          </div>
+        </div>
+        ${r.title?`<div class="review-title">${esc(r.title)}</div>`:''}
+        ${r.comment?`<div class="review-comment">${esc(r.comment)}</div>`:''}
+        ${r.package_title?`<div style="font-size:11px;color:var(--fern);margin-top:6px">Package: ${esc(r.package_title)}</div>`:''}
+      </div>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+function renderMonthlyChart(monthly) {
+  const ctx = document.getElementById('revenue-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: monthly.map(m => m.month),
+      datasets: [{
+        label: 'Revenue (NZD)',
+        data: monthly.map(m => m.revenue),
+        backgroundColor: 'rgba(29,106,74,.7)',
+        borderColor: '#1D6A4A',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{callback:v=>`$${v.toLocaleString()}`}}}}
+  });
+}
+
+function renderBookingsChart(packages) {
+  const ctx = document.getElementById('bookings-chart').getContext('2d');
+  const active = packages.filter(p=>p.total_bookings>0).slice(0,6);
+  if (!active.length) { document.getElementById('bookings-chart').parentElement.innerHTML = '<div class="empty-state">No bookings yet</div>'; return; }
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: active.map(p => p.title.slice(0,20)),
+      datasets: [{
+        data: active.map(p => p.total_bookings),
+        backgroundColor: ['#1D6A4A','#2d9566','#C4933F','#f0c96a','#0F4530','#3daa7a'],
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}}}
+  });
+}
+
+function renderPackages(packages) {
+  const el = document.getElementById('pkg-list');
+  if (!packages.length) { el.innerHTML = '<div class="empty-state">No packages yet</div>'; return; }
+  el.innerHTML = packages.map(p=>`
+    <div class="pkg-row">
+      <div>
+        <div class="pkg-name">${esc(p.title)}</div>
+        <div class="pkg-dest">📍 ${esc(p.destination)} · ${p.avg_rating?`${p.avg_rating}★ (${p.review_count} reviews)`:'No reviews yet'}</div>
+      </div>
+      <div class="pkg-stats">
+        <div><div class="pkg-stat-val">${p.total_bookings||0}</div><div class="pkg-stat-label">Bookings</div></div>
+        <div><div class="pkg-stat-val">$${parseFloat(p.total_revenue||0).toLocaleString()}</div><div class="pkg-stat-label">Revenue</div></div>
+      </div>
+    </div>`).join('');
+}
+
+loadAnalytics();
+loadReviews();
+</script>
+</body>
+</html>

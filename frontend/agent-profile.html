@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Profile — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--fern-pale:#e8f5ee;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:17px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-icon{background:var(--gold);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-links{display:flex;gap:14px;align-items:center}
+.nav-link{color:rgba(255,255,255,.75);font-size:13px;text-decoration:none}
+.nav-link:hover{color:#fff}
+.hero{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:48px 28px}
+.hero-inner{max-width:900px;margin:0 auto;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.agent-avatar-lg{width:90px;height:90px;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.3);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#fff;font-family:'Playfair Display',serif;flex-shrink:0}
+.agent-hero-info{flex:1}
+.agent-hero-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#fff;margin-bottom:4px}
+.agent-hero-agency{font-size:15px;color:rgba(255,255,255,.75);margin-bottom:12px}
+.agent-hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.hero-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);font-size:12px;padding:4px 12px;border-radius:20px}
+.rating-hero{display:flex;align-items:center;gap:12px}
+.rating-score{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:#fff;line-height:1}
+.rating-stars{color:var(--gold-light,#f0c96a);font-size:20px}
+.rating-count{font-size:13px;color:rgba(255,255,255,.65);margin-top:2px}
+.consult-rate-hero{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:12px 18px;border-radius:12px;text-align:center;min-width:140px}
+.consult-rate-amount{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#fff}
+.consult-rate-label{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.consult-btn{background:var(--gold);color:var(--fern-dark);border:none;padding:11px 22px;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;width:100%;transition:all .2s}
+.consult-btn:hover{background:#f0c96a}
+.main{max-width:900px;margin:0 auto;padding:28px}
+.grid-3-1{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px}
+.bio-text{font-size:14px;line-height:1.7;color:var(--text)}
+.specialties{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.spec-tag{background:var(--fern-pale);color:var(--fern);font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px}
+/* PACKAGES */
+.pkg-card{background:var(--sand);border-radius:12px;padding:14px;margin-bottom:12px;transition:all .2s;cursor:pointer}
+.pkg-card:hover{background:#fff;box-shadow:var(--shadow)}
+.pkg-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pkg-card-title{font-weight:700;font-size:14px}
+.pkg-card-dest{font-size:12px;color:var(--muted);margin-top:2px}
+.pkg-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--fern);text-align:right;white-space:nowrap}
+.pkg-currency{font-size:11px;color:var(--muted)}
+.pkg-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pkg-tag{background:#fff;border:1px solid var(--border);font-size:10px;padding:2px 8px;border-radius:8px}
+.pkg-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.enquire-pkg-btn{background:var(--fern);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;width:100%;transition:background .2s}
+.enquire-pkg-btn:hover{background:var(--fern-light)}
+/* REVIEWS */
+.rating-breakdown{display:flex;gap:16px;align-items:center;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.big-score{text-align:center}
+.big-score-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:var(--fern);line-height:1}
+.big-score-stars{color:var(--gold);font-size:20px;margin:4px 0}
+.big-score-count{font-size:12px;color:var(--muted)}
+.bar-rows{flex:1}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.bar-label{font-size:11px;width:24px;text-align:right;color:var(--muted)}
+.bar-wrap{flex:1;background:var(--sand-dark);border-radius:3px;height:7px;overflow:hidden}
+.bar-fill{height:7px;background:var(--gold);border-radius:3px}
+.bar-count{font-size:11px;color:var(--muted);width:20px}
+.review-item{padding:14px 0;border-bottom:1px solid var(--border)}
+.review-item:last-child{border-bottom:none}
+.review-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.reviewer-name{font-weight:600;font-size:13px}
+.review-stars{color:var(--gold);font-size:13px}
+.review-date{font-size:11px;color:var(--muted)}
+.review-title-text{font-size:13px;font-weight:600;margin-bottom:3px}
+.review-body{font-size:13px;color:var(--muted);line-height:1.55}
+.pkg-badge{font-size:11px;color:var(--fern);margin-top:5px}
+/* ENQUIRY MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px}
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+.form-input,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;background:var(--sand);transition:border-color .2s}
+.form-input:focus,.form-textarea:focus{border-color:var(--fern);background:#fff}
+.form-textarea{resize:vertical;min-height:70px}
+.btn-cancel{flex:1;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:none;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer}
+.btn-submit{flex:2;padding:10px;border-radius:9px;border:none;background:var(--fern);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.pkg-summary-box{background:var(--sand);border-radius:10px;padding:13px;margin-bottom:16px}
+.pkg-summary-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.pkg-summary-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--fern)}
+.total-display{background:var(--fern-pale);border-radius:8px;padding:10px 13px;font-size:13px;font-weight:600;color:var(--fern);margin-top:10px}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+@media(max-width:768px){.grid-3-1{grid-template-columns:1fr}.hero-inner{flex-direction:column}.navbar{padding:0 14px}.main{padding:16px}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="/index.html"><div class="nav-icon">🌿</div>Aotearoa Travel</a>
+  <div class="nav-links">
+    <a class="nav-link" href="/index.html">← Home</a>
+    <a class="nav-link" href="/agents.html">All Agents</a>
+    <a class="nav-link" href="/packages.html">Packages</a>
+    <a class="nav-link" href="/nz-travel-chat.html">AI Chat</a>
+    <div id="nav-auth-profile"><a style="background:var(--gold);color:var(--fern-dark);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none" href="/login.html">Sign in</a></div>
+  </div>
+</nav>
+
+<div id="hero-section" class="hero">
+  <div class="hero-inner">
+    <div class="agent-avatar-lg" id="hero-avatar">?</div>
+    <div class="agent-hero-info">
+      <div class="agent-hero-name" id="hero-name">Loading...</div>
+      <div class="agent-hero-agency" id="hero-agency"></div>
+      <div class="agent-hero-tags" id="hero-tags"></div>
+      <div class="rating-hero">
+        <div>
+          <div class="rating-score" id="hero-rating">—</div>
+          <div class="rating-stars" id="hero-stars"></div>
+          <div class="rating-count" id="hero-review-count"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="consult-rate-hero">
+        <div class="consult-rate-amount" id="hero-rate">—</div>
+        <div class="consult-rate-label">per consultation</div>
+        <button class="consult-btn" onclick="openConsultModal()">💬 Request Consultation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="grid-3-1">
+    <div>
+      <!-- BIO -->
+      <div class="card">
+        <div class="card-title">About</div>
+        <div class="bio-text" id="agent-bio">Loading...</div>
+        <div class="specialties" id="agent-specialties"></div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="card">
+        <div class="card-title">Customer Reviews</div>
+        <div id="reviews-section"><div style="text-align:center;padding:30px;color:var(--muted)">Loading reviews...</div></div>
+      </div>
+    </div>
+
+    <!-- PACKAGES SIDEBAR -->
+    <div>
+      <div class="card">
+        <div class="card-title">Available Packages</div>
+        <div id="packages-section"><div style="text-align:center;padding:20px;color:var(--muted)">Loading...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSULTANCY REQUEST MODAL -->
+<div class="modal-overlay" id="consult-modal" onclick="if(event.target===this)closeConsultModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Request Consultation</div>
+      <button class="modal-close" onclick="closeConsultModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert-error" id="consult-error"></div>
+      <div class="alert-success" id="consult-success"></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Describe your travel plans and what you need help with. The agent will contact you at your registered email.</p>
+      <div class="form-group">
+        <label class="form-label">Your Message</label>
+        <textarea class="form-textarea" id="consult-message" placeholder="e.g. I'm planning a 10-day trip to NZ in October with my family of 4, budget around NZD 8000. Looking for help with itinerary and accommodation..."></textarea>
+      </div>
+      <div class="form-group" id="consult-wallet-section" style="display:none">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--sand);padding:10px 12px;border-radius:8px;margin:0">
+          <input type="checkbox" id="consult-pay-wallet" style="width:16px;height:16px">
+          <span style="font-size:13px">Pay <strong id="consult-wallet-rate"></strong> now from wallet (balance: <span id="consult-wallet-balance"></span>)</span>
+        </label>
+        <div id="consult-wallet-insufficient" style="font-size:11.5px;color:#dc2626;margin-top:5px;display:none">Not enough balance for this consultation. <a href="/my-trips.html" style="color:var(--fern);font-weight:600">Top up your wallet</a> first, or send the request without paying now.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeConsultModal()">Cancel</button>
+      <button class="btn-submit" id="consult-submit-btn" onclick="submitConsultation()">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- PACKAGE ENQUIRY MODAL -->
+<div class="modal-overlay" id="enquiry-modal" onclick="if(event.target===this)closeEnquiryModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Enquire About Package</div>
+      <button class="modal-close" onclick="closeEnquiryModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pkg-summary-box" id="enquiry-pkg-summary"></div>
+      <div class="alert-error" id="enquiry-error"></div>
+      <div class="alert-success" id="enquiry-success"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Travellers</label>
+          <input type="number" class="form-input" id="enq-travellers" value="1" min="1" max="20" onchange="updateTotal()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Dates</label>
+          <input type="text" class="form-input" id="enq-dates" placeholder="e.g. Sep 10–20">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Special Requests</label>
+        <textarea class="form-textarea" id="enq-requests" placeholder="Dietary needs, accessibility, room type..."></textarea>
+      </div>
+      <div class="form-group"><label class="form-label">Referral Code (optional)</label><input type="text" class="form-input" id="enq-referral" placeholder="Got a code from an influencer? Enter it here" style="text-transform:uppercase"></div>
+      <div class="total-display" id="enq-total"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeEnquiryModal()">Cancel</button>
+      <button class="btn-submit" id="enquiry-submit-btn" onclick="submitEnquiry()">Submit Enquiry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const token = localStorage.getItem('nz_token');
+let agentData = null;
+let currentPkg = null;
+
+// Get agent ID from URL
+const urlParams = new URLSearchParams(window.location.search);
+const agentId = urlParams.get('id');
+if (!agentId) window.location.href = '/index.html';
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stars(n) { return '★'.repeat(Math.round(n||0)) + '☆'.repeat(5-Math.round(n||0)); }
+
+async function loadAgent() {
+  try {
+    // Get agent from approved list
+    const res = await fetch(`${API}/agents/approved`);
+    const agents = await res.json();
+    agentData = agents.find(a => a.id === parseInt(agentId));
+    if (!agentData) { document.getElementById('hero-name').textContent = 'Agent not found'; return; }
+    renderHero();
+    await Promise.all([loadReviews(), loadPackages()]);
+  } catch(e) { console.error(e); }
+}
+
+function renderHero() {
+  const a = agentData;
+  const init = a.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('hero-avatar').textContent = init;
+  document.getElementById('hero-name').textContent = a.name;
+  document.getElementById('hero-agency').textContent = a.agency_name || 'Independent NZ Travel Agent';
+  document.title = `${a.name} — Aotearoa Travel`;
+  if (a.specialties) {
+    document.getElementById('hero-tags').innerHTML = a.specialties.split(',').slice(0,4).map(s=>`<span class="hero-tag">${esc(s.trim())}</span>`).join('');
+  }
+  document.getElementById('hero-rate').textContent = a.consultancy_rate ? `${a.consultancy_currency} ${a.consultancy_rate}` : 'Free';
+  document.getElementById('agent-bio').textContent = a.bio || 'No bio available.';
+  if (a.specialties) {
+    document.getElementById('agent-specialties').innerHTML = a.specialties.split(',').map(s=>`<span class="spec-tag">${esc(s.trim())}</span>`).join('');
+  }
+}
+
+async function loadReviews() {
+  try {
+    const res = await fetch(`${API}/reviews/agent/${agentId}`);
+    const data = await res.json();
+    const s = data.stats;
+    const total = parseInt(s.count) || 0;
+    const avg = parseFloat(s.avg_rating) || 0;
+    document.getElementById('hero-rating').textContent = avg ? avg.toFixed(1) : '—';
+    document.getElementById('hero-stars').textContent = avg ? stars(avg) : '';
+    document.getElementById('hero-review-count').textContent = total ? `${total} review${total!==1?'s':''}` : 'No reviews yet';
+    const el = document.getElementById('reviews-section');
+    if (!total) {
+      el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">No reviews yet — be the first to review this agent!</div>';
+      return;
+    }
+    const barData = [
+      {label:'5★', count: parseInt(s.five_star)||0},
+      {label:'4★', count: parseInt(s.four_star)||0},
+      {label:'3★', count: parseInt(s.three_star)||0},
+      {label:'2★', count: (parseInt(s.low_star)||0)},
+      {label:'1★', count: 0},
+    ];
+    el.innerHTML = `
+      <div class="rating-breakdown">
+        <div class="big-score">
+          <div class="big-score-num">${avg.toFixed(1)}</div>
+          <div class="big-score-stars">${stars(avg)}</div>
+          <div class="big-score-count">${total} review${total!==1?'s':''}</div>
+        </div>
+        <div class="bar-rows">
+          ${barData.map(b=>`<div class="bar-row">
+            <div class="bar-label">${b.label}</div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${total?(b.count/total*100):0}%"></div></div>
+            <div class="bar-count">${b.count}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      ${data.reviews.map(r=>`<div class="review-item">
+        <div class="review-top">
+          <div>
+            <div class="reviewer-name">${esc(r.reviewer_name)}</div>
+            <div class="review-date">${new Date(r.created_at).toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'})}</div>
+          </div>
+          <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        </div>
+        ${r.title?`<div class="review-title-text">${esc(r.title)}</div>`:''}
+        ${r.comment?`<div class="review-body">${esc(r.comment)}</div>`:''}
+        ${r.package_title?`<div class="pkg-badge">📦 ${esc(r.package_title)}</div>`:''}
+      </div>`).join('')}`;
+  } catch(e) { console.error(e); }
+}
+
+async function loadPackages() {
+  try {
+    const res = await fetch(`${API}/packages/available`);
+    const pkgs = await res.json();
+    const agentPkgs = pkgs.filter(p => p.agent_id === parseInt(agentId));
+    const el = document.getElementById('packages-section');
+    if (!agentPkgs.length) {
+      el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No packages available right now</div>';
+      return;
+    }
+    el.innerHTML = agentPkgs.map(p=>`
+      <div class="pkg-card" style="cursor:pointer" onclick="window.location.href='/package-detail.html?id=${p.id}'">
+        <div class="pkg-card-top">
+          <div><div class="pkg-card-title">${esc(p.title)}</div><div class="pkg-card-dest">📍 ${esc(p.destination)}</div></div>
+          <div style="text-align:right"><div class="pkg-price">${parseFloat(p.price).toLocaleString()}</div><div class="pkg-currency">${esc(p.currency)}/person</div></div>
+        </div>
+        <div class="pkg-tags">
+          ${p.duration_days?`<span class="pkg-tag">⏱ ${p.duration_days} days</span>`:''}
+          ${p.start_date?`<span class="pkg-tag">📅 ${p.start_date}</span>`:''}
+          <span class="pkg-tag">👥 ${p.max_capacity - (p.booking_count||0)} spots left</span>
+        </div>
+        ${p.description?`<div class="pkg-desc">${esc(p.description.slice(0,100))}${p.description.length>100?'...':''}</div>`:''}
+        <button class="enquire-pkg-btn" onclick="event.stopPropagation();window.location.href='/package-detail.html?id=${p.id}'">Book Now</button>
+      </div>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+// CONSULTATION MODAL
+let myWalletBalance = 0;
+async function loadMyWalletBalance() {
+  try {
+    const res = await fetch(`${API}/wallet/me`, {headers:{'Authorization':`Bearer ${token}`}});
+    const data = await res.json();
+    myWalletBalance = data.wallet_balance || 0;
+  } catch(e) { myWalletBalance = 0; }
+}
+function openConsultModal() {
+  if (!token) { window.location.href = 'login.html'; return; }
+  document.getElementById('consult-error').style.display='none';
+  document.getElementById('consult-success').style.display='none';
+  document.getElementById('consult-message').value='';
+  document.getElementById('consult-submit-btn').disabled=false;
+  document.getElementById('consult-submit-btn').textContent='Send Request';
+  document.getElementById('consult-modal').classList.add('open');
+
+  const rate = agentData.consultancy_rate;
+  const currency = agentData.consultancy_currency || 'NZD';
+  const walletSection = document.getElementById('consult-wallet-section');
+  const checkbox = document.getElementById('consult-pay-wallet');
+  if (rate) {
+    walletSection.style.display = 'block';
+    document.getElementById('consult-wallet-rate').textContent = `${currency} ${Number(rate).toFixed(2)}`;
+    loadMyWalletBalance().then(() => {
+      document.getElementById('consult-wallet-balance').textContent = `${currency} ${myWalletBalance.toFixed(2)}`;
+      const insufficientNote = document.getElementById('consult-wallet-insufficient');
+      if (myWalletBalance < rate) {
+        insufficientNote.style.display = 'block';
+        checkbox.checked = false; checkbox.disabled = true;
+      } else {
+        insufficientNote.style.display = 'none';
+        checkbox.disabled = false;
+      }
+    });
+  } else {
+    walletSection.style.display = 'none';
+    checkbox.checked = false;
+  }
+}
+function closeConsultModal() { document.getElementById('consult-modal').classList.remove('open'); }
+
+async function submitConsultation() {
+  if (!token) { window.location.href = 'login.html'; return; }
+  const message = document.getElementById('consult-message').value.trim();
+  const payWithWallet = document.getElementById('consult-pay-wallet').checked;
+  const btn = document.getElementById('consult-submit-btn');
+  const errEl = document.getElementById('consult-error');
+  const succEl = document.getElementById('consult-success');
+  errEl.style.display='none'; succEl.style.display='none';
+  btn.disabled=true; btn.textContent='Sending...';
+  try {
+    const res = await fetch(`${API}/consultancy/request-v2`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({agent_id: parseInt(agentId), message: message||null, pay_with_wallet: payWithWallet})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail||'Failed');
+    const paidNote = data.paid_with_wallet ? ` ${data.currency} ${Number(data.amount_charged).toFixed(2)} was paid from your wallet.` : '';
+    succEl.textContent = `✅ Request sent!${paidNote} The agent will contact you at your registered email shortly.`;
+    succEl.style.display='block';
+    btn.textContent='✓ Sent';
+    setTimeout(()=>closeConsultModal(), 3000);
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display='block';
+    btn.disabled=false; btn.textContent='Send Request';
+  }
+}
+
+// PACKAGE ENQUIRY MODAL
+function openEnquiryModal(pkg) {
+  if (!token) { window.location.href = 'login.html'; return; }
+  currentPkg = pkg;
+  document.getElementById('enquiry-error').style.display='none';
+  document.getElementById('enquiry-success').style.display='none';
+  document.getElementById('enq-travellers').value=1;
+  document.getElementById('enq-dates').value='';
+  document.getElementById('enq-requests').value='';
+  document.getElementById('enq-referral').value='';
+  document.getElementById('enquiry-submit-btn').disabled=false;
+  document.getElementById('enquiry-submit-btn').textContent='Submit Enquiry';
+  document.getElementById('enquiry-pkg-summary').innerHTML=`
+    <div class="pkg-summary-title">${esc(pkg.title)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:5px">📍 ${esc(pkg.destination)}</div>
+    <div class="pkg-summary-price">${pkg.currency} ${parseFloat(pkg.price).toLocaleString()} <span style="font-size:12px;font-weight:400;color:var(--muted)">per person</span></div>`;
+  updateTotal();
+  document.getElementById('enquiry-modal').classList.add('open');
+}
+function closeEnquiryModal() { document.getElementById('enquiry-modal').classList.remove('open'); currentPkg=null; }
+
+function updateTotal() {
+  if (!currentPkg) return;
+  const t = parseInt(document.getElementById('enq-travellers').value)||1;
+  const total = parseFloat(currentPkg.price)*t;
+  document.getElementById('enq-total').textContent = `Estimated Total: ${currentPkg.currency} ${total.toLocaleString()} for ${t} traveller${t>1?'s':''}`;
+}
+
+async function submitEnquiry() {
+  if (!currentPkg) return;
+  const travellers = parseInt(document.getElementById('enq-travellers').value)||1;
+  const travel_dates = document.getElementById('enq-dates').value.trim();
+  const special_requests = document.getElementById('enq-requests').value.trim();
+  const referral_code = document.getElementById('enq-referral').value.trim();
+  const btn = document.getElementById('enquiry-submit-btn');
+  const errEl = document.getElementById('enquiry-error');
+  const succEl = document.getElementById('enquiry-success');
+  errEl.style.display='none'; succEl.style.display='none';
+  btn.disabled=true; btn.textContent='Submitting...';
+  try {
+    const res = await fetch(`${API}/packages/${currentPkg.id}/enquire-v2`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({travellers, travel_dates:travel_dates||null, special_requests:special_requests||null, referral_code:referral_code||null})
+    });
+    if (res.status===401) { window.location.href='login.html'; return; }
+    if (!res.ok) throw new Error((await res.json()).detail||'Failed');
+    succEl.textContent = '✅ Enquiry submitted! The agent will contact you shortly to confirm your booking.';
+    succEl.style.display='block';
+    btn.textContent='✓ Enquiry Sent';
+    setTimeout(()=>closeEnquiryModal(), 3000);
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display='block';
+    btn.disabled=false; btn.textContent='Submit Enquiry';
+  }
+}
+
+
+// Update nav for logged in users
+const _token = localStorage.getItem('nz_token');
+const _name = localStorage.getItem('nz_name');
+if (_token && _name) {
+  document.getElementById('nav-auth-profile').innerHTML = `<span style="font-size:13px;color:rgba(255,255,255,.8)">👋 ${_name}</span> <a href="/my-trips.html" style="color:rgba(255,255,255,.75);font-size:13px;text-decoration:none">My Trips</a> <button onclick="localStorage.removeItem('nz_token');localStorage.removeItem('nz_name');location.reload()" style="background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer;font-family:Inter,sans-serif;margin-left:6px">Sign out</button>`;
+}
+
+loadAgent();
+</script>
+</body>
+</html>

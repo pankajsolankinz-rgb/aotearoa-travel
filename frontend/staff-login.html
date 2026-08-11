@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1}
+body{font-family:'Inter',sans-serif;background:var(--fern-dark);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--fern),var(--fern-light));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo-text{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+h1{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:5px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text)}
+.form-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--sand);outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--fern);background:#fff}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--fern),var(--fern-light));color:#fff;border:none;border-radius:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:all .2s;box-shadow:0 4px 14px rgba(29,106,74,.3)}
+.login-btn:hover{transform:translateY(-1px)}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:14px;display:none}
+.role-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.role-badge{background:var(--sand);font-size:10px;padding:3px 9px;border-radius:8px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <div class="logo-text">Aotearoa Travel</div>
+      <div class="logo-sub">Staff Portal</div>
+    </div>
+  </div>
+  <h1>Staff Sign In</h1>
+  <div class="sub">Access your tasks and lead assignments.</div>
+  <div class="error" id="error"></div>
+  <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="email" placeholder="staff@aotearoatravel.com"></div>
+  <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="password" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="login-btn" id="login-btn" onclick="doLogin()">Sign in to Staff Portal</button>
+  <div style="text-align:center;margin-top:14px"><a href="forgot-password.html?type=staff" style="color:var(--fern);font-size:12px;font-weight:600;text-decoration:none">Forgot your password?</a></div>
+  <div class="role-badges">
+    <span class="role-badge">Super Admin</span>
+    <span class="role-badge">Sales Manager</span>
+    <span class="role-badge">Support Staff</span>
+    <span class="role-badge">Finance</span>
+  </div>
+</div>
+<script>
+const API = 'http://161.33.232.213:8080';
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('error');
+  const btn = document.getElementById('login-btn');
+  errEl.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await fetch(`${API}/staff/login`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Login failed');
+    sessionStorage.setItem('staff_token', data.token);
+    sessionStorage.setItem('staff_name', data.name);
+    sessionStorage.setItem('staff_role', data.role);
+    sessionStorage.setItem('staff_id', data.staff_id);
+    window.location.href = 'staff-portal.html';
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Sign in to Staff Portal';
+  }
+}
+if (sessionStorage.getItem('staff_token')) window.location.href = 'staff-portal.html';
+</script>
+</body>
+</html>

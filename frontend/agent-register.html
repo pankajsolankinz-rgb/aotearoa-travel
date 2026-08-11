@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join as Travel Agent — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--error:#dc2626;--success:#166534}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.topbar{background:var(--fern-dark);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.topbar-brand{font-family:'Playfair Display',serif;font-size:18px;color:#fff;display:flex;align-items:center;gap:10px}
+.topbar-brand span{background:var(--gold);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.topbar-link{color:rgba(255,255,255,.7);font-size:13px;text-decoration:none;transition:color .2s}
+.topbar-link:hover{color:#fff}
+.hero{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:60px 32px;text-align:center;color:#fff}
+.hero h1{font-family:'Playfair Display',serif;font-size:38px;margin-bottom:12px}
+.hero p{font-size:16px;color:rgba(255,255,255,.8);max-width:520px;margin:0 auto 24px;line-height:1.65}
+.benefits{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.benefit{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:10px 20px;border-radius:20px;font-size:13px;color:rgba(255,255,255,.9)}
+.main{max-width:760px;margin:40px auto;padding:0 20px 60px}
+.form-card{background:#fff;border-radius:16px;padding:36px;box-shadow:0 2px 16px rgba(0,0,0,.08);margin-bottom:24px}
+.form-card h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px;color:var(--fern-dark)}
+.form-card p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.04em}
+.form-label .req{color:var(--error)}
+.form-input,.form-textarea,.form-select{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--sand);outline:none;transition:border-color .2s}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--fern);background:#fff}
+.form-textarea{resize:vertical;min-height:90px}
+.rate-row{display:flex;gap:8px}
+.rate-row .form-input{flex:1}
+.rate-row .form-select{width:100px;flex-shrink:0}
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--fern),var(--fern-light));color:#fff;border:none;border-radius:11px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(29,106,74,.3);margin-top:8px}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,106,74,.4)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.alert{padding:12px 16px;border-radius:9px;font-size:13px;margin-bottom:16px;display:none}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:var(--error)}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:var(--success)}
+.login-link{text-align:center;font-size:13px;color:var(--muted);margin-top:16px}
+.login-link a{color:var(--fern);font-weight:600;text-decoration:none}
+.section-divider{display:flex;align-items:center;gap:12px;margin:8px 0 20px}
+.section-divider span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.success-screen{text-align:center;padding:60px 20px;display:none}
+.success-icon{font-size:64px;margin-bottom:20px}
+.success-screen h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:12px;color:var(--fern-dark)}
+.success-screen p{font-size:15px;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.65}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.topbar{padding:0 16px}.hero{padding:40px 16px}.hero h1{font-size:28px}.main{padding:0 12px 40px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-brand"><span>🌿</span>Aotearoa Travel</div>
+  <a class="topbar-link" href="/nz-travel-chat.html">← Back to chat</a>
+</div>
+
+<div class="hero">
+  <h1>Join as a Travel Agent</h1>
+  <p>Partner with Aotearoa Travel to showcase your New Zealand packages, connect with travellers, and grow your business.</p>
+  <div class="benefits">
+    <div class="benefit">✈️ List unlimited packages</div>
+    <div class="benefit">💬 Offer consultancy services</div>
+    <div class="benefit">📊 Track your bookings</div>
+    <div class="benefit">🌿 NZ-focused audience</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="form-card" id="reg-form-card">
+    <h2>Create your agent account</h2>
+    <p>Fill in your details below. Our admin team will review and approve your application within 24 hours.</p>
+
+    <div class="alert alert-error" id="form-error"></div>
+
+    <div class="section-divider"><span>Personal Details</span></div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Full Name <span class="req">*</span></label>
+        <input type="text" class="form-input" id="name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" class="form-input" id="phone" placeholder="+64 21 000 0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address <span class="req">*</span></label>
+        <input type="email" class="form-input" id="email" placeholder="you@agency.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password <span class="req">*</span></label>
+        <input type="password" class="form-input" id="password" placeholder="Min. 6 characters">
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Agency Details</span></div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Agency / Company Name</label>
+        <input type="text" class="form-input" id="agency_name" placeholder="Your travel agency name (or leave blank if independent)">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Bio / About You <span class="req">*</span></label>
+        <textarea class="form-textarea" id="bio" placeholder="Describe your experience, expertise, and what makes your service unique..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Specialties</label>
+        <input type="text" class="form-input" id="specialties" placeholder="e.g. South Island tours, Adventure travel, Luxury lodges, Family holidays">
+      </div>
+    </div>
+
+    <div class="section-divider"><span>Consultancy Rate</span></div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Your Consultancy Fee (per session)</label>
+        <div class="rate-row">
+          <input type="number" class="form-input" id="consultancy_rate" placeholder="e.g. 50" min="0" step="5">
+          <select class="form-select" id="consultancy_currency">
+            <option value="NZD">NZD</option>
+            <option value="AUD">AUD</option>
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Leave blank to offer free consultations</div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitRegistration()">Submit Application</button>
+    <div class="login-link">Already registered? <a href="/agent-portal.html">Sign in to your portal</a></div>
+  </div>
+
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">🎉</div>
+    <h2>Application Submitted!</h2>
+    <p>Thank you for applying to join Aotearoa Travel. Our admin team will review your application and get back to you within 24 hours. You'll be able to log in once approved.</p>
+    <br>
+    <a href="/nz-travel-chat.html" style="color:var(--fern);font-weight:600;text-decoration:none">← Back to chat</a>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+
+async function submitRegistration() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const phone = document.getElementById('phone').value.trim();
+  const agency_name = document.getElementById('agency_name').value.trim();
+  const bio = document.getElementById('bio').value.trim();
+  const specialties = document.getElementById('specialties').value.trim();
+  const consultancy_rate = document.getElementById('consultancy_rate').value;
+  const consultancy_currency = document.getElementById('consultancy_currency').value;
+
+  const errEl = document.getElementById('form-error');
+  errEl.style.display = 'none';
+
+  if (!name || !email || !password || !bio) {
+    errEl.textContent = 'Please fill in all required fields (name, email, password, bio).';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent = 'Password must be at least 6 characters.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  try {
+    const res = await fetch(`${API}/agents/register`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name, email, password, phone: phone || null,
+        agency_name: agency_name || null,
+        bio, specialties: specialties || null,
+        consultancy_rate: consultancy_rate ? parseFloat(consultancy_rate) : null,
+        consultancy_currency
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Registration failed');
+    document.getElementById('reg-form-card').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'block';
+  } catch(e) {
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Submit Application';
+  }
+}
+</script>
+</body>
+</html>

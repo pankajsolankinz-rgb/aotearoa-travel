@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Management — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+#auth-screen{position:fixed;inset:0;background:var(--fern-dark);display:flex;align-items:center;justify-content:center;z-index:100}
+.auth-card{background:#fff;border-radius:16px;padding:36px;width:100%;max-width:360px;text-align:center}
+.auth-card h1{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px}
+.auth-card p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.auth-card input{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:14px;margin-bottom:12px;outline:none;font-family:'Inter',sans-serif;background:var(--sand)}
+.auth-card input:focus{border-color:var(--fern);background:#fff}
+.auth-card button{width:100%;background:linear-gradient(135deg,var(--fern),var(--fern-light));color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.auth-err{color:#dc2626;font-size:12px;margin-bottom:10px;display:none}
+#main-app{display:none;flex-direction:column;min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Playfair Display',serif;font-size:16px;color:#fff;display:flex;align-items:center;gap:9px}
+.nav-icon{background:var(--gold);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-date{font-size:12px;color:rgba(255,255,255,.5)}
+.nav-logout{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.top-tabs{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:0}
+.top-tab{padding:15px 22px;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;font-family:'Inter',sans-serif;border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s;display:flex;align-items:center;gap:7px}
+.top-tab.active{color:var(--fern);border-bottom-color:var(--fern);font-weight:600}
+.top-tab:hover:not(.active){color:var(--text)}
+.tab-count{background:var(--sand-dark);color:var(--muted);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.top-tab.active .tab-count{background:var(--fern);color:#fff}
+.main{flex:1;padding:24px;max-width:1200px;margin:0 auto;width:100%}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px}
+.panel-sub{font-size:13px;color:var(--muted);margin-top:3px}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px 15px;box-shadow:var(--shadow)}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.stat-value{font-family:'Playfair Display',serif;font-size:24px;font-weight:700}
+.stat-value.green{color:#166534}.stat-value.amber{color:#92400e}.stat-value.red{color:#dc2626}
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;outline:none;background:#fff}
+.toolbar input{flex:1;min-width:200px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--fern)}
+.refresh-btn{background:var(--fern);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--sand-dark);padding:10px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8;cursor:pointer}
+.score-pill{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:12px;color:#fff}
+.score-high{background:#166534}.score-mid{background:#92400e}.score-low{background:#dc2626}
+.score-bar-wrap{display:block;height:3px;background:var(--border);border-radius:2px;margin-top:5px;width:70px}
+.score-bar{display:block;height:3px;border-radius:2px}
+.s-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.s-lead{background:#dbeafe;color:#1e40af}
+.s-prospect{background:#fef9c3;color:#854d0e}
+.s-customer{background:#dcfce7;color:#166534}
+.s-contacted{background:#e0f2fe;color:#0369a1}
+.btn-sm{padding:5px 11px;border-radius:7px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-contact{background:var(--fern);color:#fff}
+.btn-prospect{background:#fef9c3;color:#854d0e;border:1px solid #fde68a}
+.btn-customer{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.empty-state{text-align:center;padding:48px;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:12px}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:6px}
+/* DETAIL PANEL */
+#panel-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100}
+#detail-panel{position:fixed;top:0;right:-500px;width:500px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.12);z-index:101;transition:right .3s ease;display:flex;flex-direction:column;overflow:hidden}
+#detail-panel.open{right:0}
+.panel-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.panel-header h2{font-family:'Playfair Display',serif;font-size:18px}
+.panel-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+.panel-body{flex:1;overflow-y:auto;padding:18px 20px}
+.panel-actions{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.pab{flex:1;min-width:100px;padding:9px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;border:none;text-align:center}
+.pab-lead{background:#dbeafe;color:#1e40af}
+.pab-prospect{background:#fef9c3;color:#854d0e}
+.pab-customer{background:#dcfce7;color:#166534}
+.section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.section-label:first-child{margin-top:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-item{display:flex;flex-direction:column;gap:3px}
+.detail-item.full{grid-column:1/-1}
+.di-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.di-value{font-size:13px;font-weight:500}
+.di-value.empty{color:var(--muted);font-weight:400;font-style:italic}
+.score-big-row{display:flex;align-items:flex-start;gap:14px;background:var(--sand);border-radius:10px;padding:13px;margin-bottom:4px}
+.score-big-num{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;line-height:1}
+.score-big-label{font-size:11px;color:var(--muted)}
+.score-big-reasoning{font-size:12px;color:var(--muted);line-height:1.6;font-style:italic}
+.notes-area{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;resize:vertical;min-height:80px;outline:none;margin-top:6px}
+.notes-area:focus{border-color:var(--fern)}
+.save-notes-btn{margin-top:8px;background:var(--fern);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}#detail-panel{width:100%;right:-100%}#detail-panel.open{right:0}}
+</style>
+</head>
+<body>
+
+<div id="main-app">
+  <div class="navbar">
+    <div class="nav-brand"><div class="nav-icon">🌿</div>Aotearoa Travel — Lead Management</div>
+    <div class="nav-right">
+      <span class="nav-date" id="nav-date"></span>
+      <button class="nav-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="top-tabs">
+    <button class="top-tab active" onclick="showTab('leads',this)">
+      🎯 Leads <span class="tab-count" id="count-leads">0</span>
+    </button>
+    <button class="top-tab" onclick="showTab('prospects',this)">
+      🤝 Prospects <span class="tab-count" id="count-prospects">0</span>
+    </button>
+    <button class="top-tab" onclick="showTab('customers',this)">
+      ✈️ Customers <span class="tab-count" id="count-customers">0</span>
+    </button>
+  </div>
+
+  <div class="main">
+
+    <!-- LEADS TAB -->
+    <div class="tab-panel active" id="tab-leads">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Leads</div>
+          <div class="panel-sub">Users who chatted with our AI but haven't been contacted yet. Reach out to convert them.</div>
+        </div>
+        <button class="refresh-btn" onclick="loadLeads()">↻ Refresh</button>
+      </div>
+      <div class="stats-row" id="leads-stats"></div>
+      <div class="toolbar">
+        <input type="text" id="leads-search" placeholder="Search name, destination, email..." oninput="renderLeads()">
+        <select id="leads-score" onchange="renderLeads()">
+          <option value="">All readiness scores</option>
+          <option value="high">🔥 Hot (8-10)</option>
+          <option value="mid">🌡 Warm (5-7)</option>
+          <option value="low">❄️ Cold (1-4)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Destination</th><th>Dates</th><th>Budget</th><th>Readiness</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="leads-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROSPECTS TAB -->
+    <div class="tab-panel" id="tab-prospects">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Prospects</div>
+          <div class="panel-sub">Customers contacted by our team who have agreed to proceed. Help them finalise their booking.</div>
+        </div>
+        <button class="refresh-btn" onclick="loadLeads()">↻ Refresh</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="prospects-search" placeholder="Search name, destination..." oninput="renderProspects()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Destination</th><th>Travel Dates</th><th>Budget</th><th>Group</th><th>Readiness</th><th>Action</th></tr></thead>
+          <tbody id="prospects-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS TAB -->
+    <div class="tab-panel" id="tab-customers">
+      <div class="panel-top">
+        <div>
+          <div class="panel-title">Customers</div>
+          <div class="panel-sub">Customers who have purchased travel services. Trips upcoming or currently in progress.</div>
+        </div>
+        <button class="refresh-btn" onclick="loadLeads()">↻ Refresh</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="customers-search" placeholder="Search name, destination..." oninput="renderCustomers()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Destination</th><th>Travel Dates</th><th>Special Requests</th><th>Readiness</th><th>Action</th></tr></thead>
+          <tbody id="customers-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div id="panel-backdrop" onclick="closePanel()"></div>
+<div id="detail-panel">
+  <div class="panel-header">
+    <h2 id="panel-name">Lead Details</h2>
+    <button class="panel-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-actions">
+    <button class="pab pab-lead" onclick="setStatus('lead')">🎯 Lead</button>
+    <button class="pab pab-prospect" onclick="setStatus('prospect')">🤝 Prospect</button>
+    <button class="pab pab-customer" onclick="setStatus('customer')">✈️ Customer</button>
+  </div>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+const staffToken = sessionStorage.getItem('staff_token');
+const staffRole = sessionStorage.getItem('staff_role');
+if (!staffToken || !['super_admin','sales_manager','support_staff'].includes(staffRole)) window.location.href = 'staff-login.html';
+let allLeads = [];
+let currentLead = null;
+
+document.getElementById('main-app').style.display = 'flex';
+document.getElementById('main-app').style.flexDirection = 'column';
+document.getElementById('nav-date').textContent = new Date().toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});
+
+function doLogout() { sessionStorage.clear(); window.location.href = 'staff-login.html'; }
+
+async function loadLeads() {
+  try {
+    const res = await fetch(`${API}/admin/leads`, {headers:{'Authorization':`Bearer ${staffToken}`}});
+    if (!res.ok) throw new Error('API error');
+    allLeads = await res.json();
+    updateCounts();
+    updateLeadsStats();
+    renderLeads();
+    renderProspects();
+    renderCustomers();
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+function updateCounts() {
+  const leads = allLeads.filter(l => !l.lead_status || l.lead_status === 'lead');
+  const prospects = allLeads.filter(l => l.lead_status === 'prospect');
+  const customers = allLeads.filter(l => l.lead_status === 'customer');
+  document.getElementById('count-leads').textContent = leads.length;
+  document.getElementById('count-prospects').textContent = prospects.length;
+  document.getElementById('count-customers').textContent = customers.length;
+}
+
+function updateLeadsStats() {
+  const leads = allLeads.filter(l => !l.lead_status || l.lead_status === 'lead');
+  const hot = leads.filter(l => l.readiness_score >= 8).length;
+  const warm = leads.filter(l => l.readiness_score >= 5 && l.readiness_score < 8).length;
+  const cold = leads.filter(l => l.readiness_score < 5).length;
+  const avg = leads.length ? (leads.reduce((s,l)=>s+(l.readiness_score||0),0)/leads.length).toFixed(1) : '—';
+  const contacted = leads.filter(l => l.contacted).length;
+  document.getElementById('leads-stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Total Leads</div><div class="stat-value">${leads.length}</div></div>
+    <div class="stat"><div class="stat-label">🔥 Hot (8-10)</div><div class="stat-value green">${hot}</div></div>
+    <div class="stat"><div class="stat-label">🌡 Warm (5-7)</div><div class="stat-value amber">${warm}</div></div>
+    <div class="stat"><div class="stat-label">❄️ Cold (1-4)</div><div class="stat-value red">${cold}</div></div>
+    <div class="stat"><div class="stat-label">Avg Readiness</div><div class="stat-value">${avg}</div></div>`;
+}
+
+function filterLeads(status, searchId, scoreId) {
+  const search = document.getElementById(searchId)?.value?.toLowerCase() || '';
+  const scoreFilter = document.getElementById(scoreId)?.value || '';
+  return allLeads.filter(l => {
+    const ls = l.lead_status || 'lead';
+    if (status === 'lead' && ls !== 'lead') return false;
+    if (status === 'prospect' && ls !== 'prospect') return false;
+    if (status === 'customer' && ls !== 'customer') return false;
+    if (search && !((l.name||'').toLowerCase().includes(search) || (l.destination||'').toLowerCase().includes(search) || (l.email||'').toLowerCase().includes(search))) return false;
+    if (scoreFilter) {
+      const s = l.readiness_score || 0;
+      if (scoreFilter === 'high' && s < 8) return false;
+      if (scoreFilter === 'mid' && (s < 5 || s >= 8)) return false;
+      if (scoreFilter === 'low' && s >= 5) return false;
+    }
+    return true;
+  }).sort((a,b) => (b.readiness_score||0) - (a.readiness_score||0));
+}
+
+function scoreClass(s) { return s>=8?'score-high':s>=5?'score-mid':'score-low'; }
+function scoreBarColor(s) { return s>=8?'#166534':s>=5?'#92400e':'#dc2626'; }
+
+function renderLeads() {
+  const rows = filterLeads('lead', 'leads-search', 'leads-score');
+  const tbody = document.getElementById('leads-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-title">No leads yet</div><div>Leads appear here after customers chat with the AI</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(l => {
+    const s = l.readiness_score || 0;
+    return `<tr onclick="openPanel(${l.id})">
+      <td><strong>${esc(l.name||'Unknown')}</strong><br><small>${l.email?`<a href="mailto:${esc(l.email)}" onclick="event.stopPropagation()">${esc(l.email)}</a>`:'No email'}</small>${l.phone?`<br><small>${esc(l.phone)}</small>`:''}</td>
+      <td>${esc(l.destination||'—')}<br><small style="color:var(--muted)">${l.origin?`from ${esc(l.origin)}`:''}</small></td>
+      <td>${esc(l.travel_dates||'—')}</td>
+      <td>${esc(l.budget||'—')}</td>
+      <td><span class="score-pill ${scoreClass(s)}">${s}</span><span class="score-bar-wrap"><span class="score-bar" style="width:${s*10}%;background:${scoreBarColor(s)}"></span></span></td>
+      <td><span class="s-badge ${l.contacted?'s-contacted':'s-lead'}">${l.contacted?'Contacted':'New'}</span></td>
+      <td><button class="btn-sm btn-contact" onclick="event.stopPropagation();markContacted(${l.id},this)">Mark contacted</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderProspects() {
+  const rows = filterLeads('prospect', 'prospects-search', '');
+  const tbody = document.getElementById('prospects-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🤝</div><div class="empty-title">No prospects yet</div><div>Move leads here once they agree to proceed with booking</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(l => `<tr onclick="openPanel(${l.id})">
+    <td><strong>${esc(l.name||'Unknown')}</strong><br><small>${l.email?`<a href="mailto:${esc(l.email)}" onclick="event.stopPropagation()">${esc(l.email)}</a>`:'No email'}</small>${l.phone?`<br><small>${esc(l.phone)}</small>`:''}</td>
+    <td>${esc(l.destination||'—')}<br><small>${l.origin?`from ${esc(l.origin)}`:''}</small></td>
+    <td>${esc(l.travel_dates||'—')}</td>
+    <td>${esc(l.budget||'—')}</td>
+    <td>${l.group_size||'—'}</td>
+    <td><span class="score-pill ${scoreClass(l.readiness_score||0)}">${l.readiness_score||0}</span></td>
+    <td><button class="btn-sm btn-customer" onclick="event.stopPropagation();quickStatus(${l.id},'customer',this)">Mark as Customer</button></td>
+  </tr>`).join('');
+}
+
+function renderCustomers() {
+  const rows = filterLeads('customer', 'customers-search', '');
+  const tbody = document.getElementById('customers-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">✈️</div><div class="empty-title">No customers yet</div><div>Customers appear here once they have purchased travel services</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(l => `<tr onclick="openPanel(${l.id})">
+    <td><strong>${esc(l.name||'Unknown')}</strong><br><small>${l.email?`<a href="mailto:${esc(l.email)}" onclick="event.stopPropagation()">${esc(l.email)}</a>`:'No email'}</small>${l.phone?`<br><small>${esc(l.phone)}</small>`:''}</td>
+    <td>${esc(l.destination||'—')}</td>
+    <td>${esc(l.travel_dates||'—')}</td>
+    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.special_requests||'None')}</td>
+    <td><span class="score-pill ${scoreClass(l.readiness_score||0)}">${l.readiness_score||0}</span></td>
+    <td><span class="s-badge s-customer">Customer</span></td>
+  </tr>`).join('');
+}
+
+async function markContacted(id, btn) {
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    await fetch(`${API}/leads-data/${id}/contacted`, {method:'POST'});
+    const l = allLeads.find(x=>x.id===id);
+    if (l) l.contacted = true;
+    renderLeads();
+  } catch(e) { btn.disabled = false; btn.textContent = 'Mark contacted'; }
+}
+
+async function quickStatus(id, status, btn) {
+  btn.disabled = true;
+  try {
+    await fetch(`${API}/admin/leads/${id}/status`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({lead_status: status})
+    });
+    const l = allLeads.find(x=>x.id===id);
+    if (l) l.lead_status = status;
+    updateCounts(); renderLeads(); renderProspects(); renderCustomers();
+  } catch(e) { btn.disabled = false; }
+}
+
+function openPanel(id) {
+  const l = allLeads.find(x=>x.id===id);
+  if (!l) return;
+  currentLead = l;
+  const s = l.readiness_score || 0;
+  const scoreColor = s>=8?'#166534':s>=5?'#92400e':'#dc2626';
+  document.getElementById('panel-name').textContent = l.name || 'Unknown Customer';
+  document.getElementById('panel-body').innerHTML = `
+    <div class="section-label">Booking Readiness</div>
+    <div class="score-big-row">
+      <div><div class="score-big-num" style="color:${scoreColor}">${s}</div><div class="score-big-label">/ 10</div></div>
+      <div class="score-big-reasoning">${esc(l.readiness_reasoning||'No reasoning available.')}</div>
+    </div>
+
+    <div class="section-label">AI Summary</div>
+    <div style="font-size:13px;line-height:1.65">${esc(l.raw_summary||'—')}</div>
+
+    <div class="section-label">Contact Details</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">Name</div><div class="di-value ${!l.name?'empty':''}">${esc(l.name)||'Not provided'}</div></div>
+      <div class="detail-item"><div class="di-label">Phone</div><div class="di-value ${!l.phone?'empty':''}">${l.phone?`<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>`:'Not provided'}</div></div>
+      <div class="detail-item full"><div class="di-label">Email</div><div class="di-value ${!l.email?'empty':''}">${l.email?`<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>`:'Not provided'}</div></div>
+    </div>
+
+    <div class="section-label">Trip Details</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">Destination</div><div class="di-value ${!l.destination?'empty':''}">${esc(l.destination)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">From</div><div class="di-value ${!l.origin?'empty':''}">${esc(l.origin)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Departure</div><div class="di-value ${!l.travel_dates?'empty':''}">${esc(l.travel_dates)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Return</div><div class="di-value ${!l.return_date?'empty':''}">${esc(l.return_date)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Group Size</div><div class="di-value ${!l.group_size?'empty':''}">${esc(l.group_size)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Budget</div><div class="di-value ${!l.budget?'empty':''}">${esc(l.budget)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Cabin Class</div><div class="di-value ${!l.cabin_class?'empty':''}">${esc(l.cabin_class)||'Not specified'}</div></div>
+      <div class="detail-item"><div class="di-label">Hotel Stars</div><div class="di-value ${!l.hotel_stars?'empty':''}">${esc(l.hotel_stars)||'Not specified'}</div></div>
+      <div class="detail-item full"><div class="di-label">Special Requests</div><div class="di-value ${!l.special_requests?'empty':''}">${esc(l.special_requests)||'None'}</div></div>
+    </div>
+
+    <div class="section-label">Current Status</div>
+    <div><span class="s-badge s-${l.lead_status||'lead'}">${l.lead_status||'Lead'}</span></div>
+
+    <div class="section-label">Staff Notes</div>
+    <textarea class="notes-area" id="panel-notes">${esc(l.notes||'')}</textarea>
+    <button class="save-notes-btn" onclick="saveNotes(${l.id})">Save Notes</button>
+  `;
+  document.getElementById('panel-backdrop').style.display = 'block';
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel-backdrop').style.display = 'none';
+  document.getElementById('detail-panel').classList.remove('open');
+  currentLead = null;
+}
+
+async function setStatus(status) {
+  if (!currentLead) return;
+  try {
+    await fetch(`${API}/admin/leads/${currentLead.id}/status`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({lead_status: status})
+    });
+    currentLead.lead_status = status;
+    const l = allLeads.find(x=>x.id===currentLead.id);
+    if (l) l.lead_status = status;
+    updateCounts(); renderLeads(); renderProspects(); renderCustomers();
+    closePanel();
+  } catch(e) { alert('Failed to update status'); }
+}
+
+async function saveNotes(id) {
+  const notes = document.getElementById('panel-notes').value;
+  try {
+    await fetch(`${API}/admin/leads/${id}/notes`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${staffToken}`},
+      body: JSON.stringify({notes})
+    });
+    const l = allLeads.find(x=>x.id===id);
+    if (l) l.notes = notes;
+    alert('Notes saved');
+  } catch(e) { alert('Failed to save notes'); }
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.top-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+loadLeads();
+setInterval(loadLeads, 60000);
+</script>
+</body>
+</html>

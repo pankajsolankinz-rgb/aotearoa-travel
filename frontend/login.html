@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — Aotearoa Travel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --fern: #1D6A4A;
+      --fern-light: #E4F2EC;
+      --fern-dark: #0F4530;
+      --sand: #F7F4EF;
+      --text: #1A1A18;
+      --muted: #6B6B65;
+      --border: #DDD9D1;
+      --white: #FFFFFF;
+      --error: #991B1B;
+      --error-bg: #FEE2E2;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--sand);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--fern);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mark svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--fern-dark);
+      letter-spacing: -0.2px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 2.25rem 2rem;
+    }
+
+    .card h1 {
+      font-family: 'Lora', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--fern-dark);
+      margin-bottom: 6px;
+    }
+
+    .card p.sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--sand);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--fern);
+      background: var(--white);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--fern);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.4rem;
+      transition: background 0.15s;
+    }
+
+    .submit-btn:hover { background: var(--fern-dark); }
+    .submit-btn:disabled { background: var(--border); cursor: not-allowed; }
+
+    .switch-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 1.4rem;
+    }
+
+    .switch-link a {
+      color: var(--fern);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .error-msg {
+      background: var(--error-bg);
+      border: 1px solid #FCA5A5;
+      color: var(--error);
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 2C6.686 2 4 4.686 4 8c0 4.5 6 10 6 10s6-5.5 6-10c0-3.314-2.686-6-6-6z" fill="white" opacity="0.9"/>
+        <circle cx="10" cy="8" r="2" fill="#1D6A4A"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Aotearoa Travel</div>
+      <div class="logo-sub">AI Consultant · Prototype</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to keep planning your New Zealand trip with your consultant.</p>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <form id="login-form">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" required autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" />
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Log in</button>
+    </form>
+
+    <div class="switch-link">
+      <a href="forgot-password.html?type=user">Forgot your password?</a>
+    </div>
+    <div class="switch-link">
+      New here? <a href="signup.html">Create an account</a>
+    </div>
+  </div>
+</main>
+
+<script>
+  const API_BASE = 'http://161.33.232.213:8080';
+  const form = document.getElementById('login-form');
+  const errorEl = document.getElementById('error-msg');
+  const submitBtn = document.getElementById('submit-btn');
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.style.display = 'block';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.style.display = 'none';
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Logging in...';
+
+    try {
+      const res = await fetch(`${API_BASE}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.detail || 'Could not log you in.');
+      }
+
+      localStorage.setItem('nz_token', data.token);
+      localStorage.setItem('nz_name', data.name);
+      window.location.href = 'index.html';
+
+    } catch (err) {
+      showError(err.message);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Log in';
+    }
+  });
+</script>
+</body>
+</html>

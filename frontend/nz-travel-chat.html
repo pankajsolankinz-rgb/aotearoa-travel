@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aotearoa Travel — NZ Journey Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --emerald:#1a6b4a;--emerald-dark:#0f3d2a;--emerald-light:#2d9566;--emerald-pale:#e8f5ee;
+  --gold:#d4a843;--gold-light:#f0c96a;
+  --cream:#faf7f2;--mist:#f0ede8;--white:#fff;
+  --charcoal:#1c1c1e;--text-muted:#6b7280;--border:#e5e0d8;
+  --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-lg:0 8px 48px rgba(0,0,0,.14);
+  --radius:14px;
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--cream);color:var(--charcoal);overflow:hidden}
+.app{display:grid;grid-template-columns:260px 1fr;height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--emerald-dark);display:flex;flex-direction:column;overflow:hidden}
+.sb-header{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo-text{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#fff;line-height:1.1}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.sb-body{padding:20px;flex:1}
+.sb-tagline{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:10px}
+.sb-tagline em{color:var(--gold-light);font-style:italic}
+.sb-desc{font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;margin-bottom:22px}
+.sb-facts{display:flex;flex-direction:column;gap:12px}
+.fact{display:flex;align-items:flex-start;gap:9px}
+.fact-icon{width:26px;height:26px;background:rgba(255,255,255,.08);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:1px}
+.fact-text{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+.fact-text strong{color:rgba(255,255,255,.9);display:block;font-size:12px;margin-bottom:1px}
+.sb-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.user-row{display:flex;align-items:center;gap:9px}
+.user-av{width:32px;height:32px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--emerald-dark);flex-shrink:0}
+.user-name{font-size:12px;font-weight:500;color:#fff}
+.logout-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.4);font-size:15px;padding:4px;transition:color .2s}
+.logout-btn:hover{color:rgba(255,255,255,.8)}
+
+/* CHAT */
+.chat-area{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.chat-header{background:#fff;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.chat-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700}
+.chat-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.status-pill{display:flex;align-items:center;gap:5px;background:#f0fdf4;border:1px solid #bbf7d0;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;color:#166534}
+.status-dot{width:6px;height:6px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.messages{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px 20px}
+.welcome-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:18px;box-shadow:0 8px 32px rgba(26,107,74,.3)}
+.welcome h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:8px}
+.welcome p{font-size:14px;color:var(--text-muted);max-width:380px;line-height:1.6;margin-bottom:24px}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:480px}
+.qp{background:#fff;border:1px solid var(--border);padding:7px 14px;border-radius:20px;font-size:12px;color:var(--charcoal);cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.qp:hover{background:var(--emerald);color:#fff;border-color:var(--emerald);transform:translateY(-1px)}
+
+/* MESSAGES */
+.msg-row{display:flex;gap:10px;align-items:flex-start;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.user{flex-direction:row-reverse}
+.msg-av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700}
+.msg-av.agent{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:#fff;font-family:'Playfair Display',serif}
+.msg-av.user-av-msg{background:var(--gold);color:var(--emerald-dark);font-size:12px}
+.msg-content{max-width:74%;display:flex;flex-direction:column;gap:5px}
+.msg-row.user .msg-content{align-items:flex-end}
+.msg-bubble{padding:12px 16px;border-radius:14px;font-size:13.5px;line-height:1.65}
+.agent-bubble{background:#fff;border:1px solid var(--border);border-top-left-radius:4px;box-shadow:var(--shadow);color:var(--charcoal)}
+.user-bubble{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:#fff;border-top-right-radius:4px}
+.msg-time{font-size:10px;color:var(--text-muted);padding:0 3px}
+
+/* TYPING */
+.typing-dots{display:flex;gap:4px;padding:12px 16px;background:#fff;border:1px solid var(--border);border-radius:14px;border-top-left-radius:4px;box-shadow:var(--shadow)}
+.typing-dots span{width:6px;height:6px;background:var(--emerald-light);border-radius:50%;animation:bounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+/* CARDS */
+.cards-wrap{display:flex;flex-direction:column;gap:10px;max-width:560px}
+
+/* FLIGHT CARD */
+.flight-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.flight-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.fc-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.fc-airline{display:flex;align-items:center;gap:10px}
+.fc-logo{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.fc-airline-name{font-weight:600;font-size:13px}
+.fc-class{font-size:11px;color:var(--text-muted);margin-top:1px}
+.fc-badges{display:flex;gap:4px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.03em}
+.badge-best{background:#fef9c3;color:#854d0e;border:1px solid #fde68a}
+.badge-cheap{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.badge-direct{background:var(--emerald-pale);color:var(--emerald);border:1px solid #a7f3d0}
+.fc-price{text-align:right}
+.fc-price-amount{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--emerald);line-height:1}
+.fc-price-label{font-size:10px;color:var(--text-muted);margin-top:2px}
+.fc-route{display:flex;align-items:center;gap:8px;padding:0 16px 14px}
+.fc-point{text-align:center;min-width:60px}
+.fc-time{font-size:18px;font-weight:700;color:var(--charcoal);line-height:1}
+.fc-airport{font-size:10px;color:var(--text-muted);margin-top:2px}
+.fc-line{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.fc-line-bar{width:100%;height:1px;background:linear-gradient(90deg,var(--emerald),var(--gold));position:relative}
+.fc-line-bar::before{content:'✈';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--emerald)}
+.fc-footer{background:var(--mist);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)}
+.fc-footer-text{font-size:11px;color:var(--text-muted)}
+.fc-action{background:var(--emerald);color:#fff;border:none;padding:5px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.fc-action:hover{background:var(--emerald-light)}
+
+/* HOTEL CARD */
+.hotel-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.hotel-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.hc-photo{width:100%;height:180px;object-fit:cover;background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));display:block;position:relative}
+.hc-photo-img{width:100%;height:180px;object-fit:cover;display:block}
+.hc-photo-placeholder{width:100%;height:180px;background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));display:flex;align-items:center;justify-content:center;font-size:48px}
+.hc-photo-loading{width:100%;height:180px;background:var(--mist);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:12px}
+.hc-photo-wrap{position:relative}
+.hc-badge-overlay{position:absolute;top:10px;left:10px;display:flex;gap:5px}
+.hc-stars-badge{background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:3px 8px;border-radius:8px;backdrop-filter:blur(4px)}
+.hc-body{padding:14px 16px}
+.hc-name{font-weight:700;font-size:14px;margin-bottom:6px;line-height:1.3}
+.hc-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.hc-rating{background:var(--emerald);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.hc-rating-text{font-size:11px;color:var(--text-muted)}
+.hc-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);margin-top:8px}
+.hc-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--emerald)}
+.hc-price-label{font-size:10px;color:var(--text-muted)}
+.hc-btn{background:var(--emerald);color:#fff;border:none;padding:8px 16px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.hc-btn:hover{background:var(--emerald-light)}
+
+/* PACKAGE CARDS — Aotearoa Travel's own bookable marketplace */
+.package-card{background:#fff;border:1.5px solid var(--gold);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.package-card:hover{transform:translateY(-2px)}
+.pc-header{background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));padding:16px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.pc-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:20px}
+.pc-emoji{font-size:26px}
+.pc-body{padding:14px 16px}
+.pc-name{font-weight:700;font-size:14px;margin-bottom:4px;line-height:1.3}
+.pc-agent{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.pc-tag{font-size:10px;background:var(--emerald-pale);color:var(--emerald-dark);padding:2px 8px;border-radius:10px;font-weight:600}
+.pc-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);margin-top:2px}
+.pc-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--emerald)}
+.pc-price-label{font-size:10px;color:var(--text-muted)}
+.pc-btn{background:var(--gold);color:var(--emerald-dark);border:none;padding:8px 16px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.pc-btn:hover{background:#e0b463}
+
+/* ATTRACTION CARDS */
+.attraction-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.attraction-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.ac-photo{width:100%;height:140px;object-fit:cover;display:block}
+.ac-photo-placeholder{width:100%;height:140px;background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));display:flex;align-items:center;justify-content:center;font-size:40px}
+.ac-body{padding:12px 14px}
+.ac-name{font-weight:700;font-size:13px;margin-bottom:6px;line-height:1.3}
+.ac-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ac-tag{font-size:10px;background:var(--emerald-pale);color:var(--emerald-dark);padding:2px 8px;border-radius:10px;font-weight:600;text-transform:capitalize}
+.ac-distance{font-size:11px;color:var(--text-muted)}
+
+/* EVENT CARDS */
+.event-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.event-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.ec-photo{width:100%;height:140px;object-fit:cover;display:block}
+.ec-photo-placeholder{width:100%;height:140px;background:linear-gradient(135deg,var(--gold),#e0b463);display:flex;align-items:center;justify-content:center;font-size:40px}
+.ec-body{padding:12px 14px}
+.ec-name{font-weight:700;font-size:13px;margin-bottom:4px;line-height:1.3}
+.ec-when{font-size:11px;color:var(--emerald-dark);font-weight:600;margin-bottom:2px}
+.ec-where{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.ec-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);margin-top:2px}
+.ec-free-badge{font-size:10px;background:var(--emerald-pale);color:var(--emerald-dark);padding:2px 8px;border-radius:10px;font-weight:600}
+.ec-btn{background:var(--gold);color:var(--emerald-dark);border:none;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.ec-btn:hover{background:#e0b463}
+
+/* PHOTO GALLERY */
+.hc-gallery{display:flex;gap:4px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none}
+.hc-gallery::-webkit-scrollbar{display:none}
+.hc-thumb{width:60px;height:45px;object-fit:cover;border-radius:6px;cursor:pointer;flex-shrink:0;transition:opacity .2s}
+.hc-thumb:hover{opacity:.8}
+
+/* MARKDOWN */
+.agent-bubble h3{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--charcoal);margin:10px 0 5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.agent-bubble h3:first-child{margin-top:0}
+.agent-bubble strong{color:var(--emerald-dark);font-weight:600}
+.agent-bubble p{margin:5px 0}
+.agent-bubble p:first-child{margin-top:0}
+.agent-bubble p:last-child{margin-bottom:0}
+.agent-bubble ul{padding-left:16px;margin:5px 0}
+.agent-bubble li{margin:3px 0}
+
+/* INPUT */
+.input-area{background:#fff;border-top:1px solid var(--border);padding:14px 24px;flex-shrink:0}
+.input-row{display:flex;gap:9px;align-items:flex-end}
+.input-wrap{flex:1;background:var(--mist);border:1.5px solid var(--border);border-radius:13px;display:flex;align-items:flex-end;padding:9px 13px;transition:border-color .2s}
+.input-wrap:focus-within{border-color:var(--emerald);background:#fff}
+#msg-input{flex:1;border:none;background:none;outline:none;font-family:'Inter',sans-serif;font-size:13.5px;color:var(--charcoal);resize:none;line-height:1.5;max-height:100px;min-height:20px}
+#msg-input::placeholder{color:var(--text-muted)}
+.send-btn{width:44px;height:44px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border:none;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s;flex-shrink:0;box-shadow:0 4px 12px rgba(26,107,74,.3)}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,107,74,.4)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.input-hint{font-size:10px;color:var(--text-muted);margin-top:6px;text-align:center}
+
+
+.auth-card{background:#fff;border-radius:22px;padding:36px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.auth-logo{display:flex;align-items:center;gap:11px;margin-bottom:26px}
+.auth-logo-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.auth-logo-text{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--charcoal)}
+.auth-logo-sub{font-size:11px;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+.auth-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--charcoal);margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--text-muted);margin-bottom:24px;line-height:1.5}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:500;color:var(--charcoal);margin-bottom:5px}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:13px;color:var(--charcoal);background:var(--mist);outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--emerald);background:#fff}
+.auth-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:#fff;border:none;border-radius:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:all .2s;box-shadow:0 4px 16px rgba(26,107,74,.3)}
+.auth-btn:hover{transform:translateY(-1px)}
+.auth-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.auth-switch{text-align:center;margin-top:18px;font-size:12px;color:var(--text-muted)}
+.auth-switch a{color:var(--emerald);font-weight:600;text-decoration:none;cursor:pointer}
+.auth-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:9px 13px;border-radius:7px;font-size:12px;margin-bottom:14px;display:none}
+
+@media(max-width:768px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .chat-header{padding:10px 14px}
+  .messages{padding:14px}
+  .input-area{padding:10px 14px}
+  .msg-content{max-width:88%}
+  .auth-card{padding:26px 18px}
+}
+</style>
+</head>
+<body>
+
+
+
+<div class="app" id="main-app" style="display:none">
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="logo">
+        <div class="logo-icon">🌿</div>
+        <div><div class="logo-text">Aotearoa Travel</div><div class="logo-sub">NZ Specialists</div></div>
+      </div>
+    </div>
+    <div class="sb-body">
+      <div class="sb-tagline">Discover<br><em>New Zealand</em><br>like never before</div>
+      <div class="sb-desc">Your personal AI travel consultant — real flights, real hotels, real NZ adventures.</div>
+      <div class="sb-facts">
+        <div class="fact"><div class="fact-icon">✈️</div><div class="fact-text"><strong>Live Flight Search</strong>Real prices, all major airlines</div></div>
+        <div class="fact"><div class="fact-icon">🏨</div><div class="fact-text"><strong>Hotel Photos & Prices</strong>Real photos from Booking.com</div></div>
+        <div class="fact"><div class="fact-icon">🗺️</div><div class="fact-text"><strong>Itinerary Planning</strong>Personalised NZ travel guides</div></div>
+        <div class="fact"><div class="fact-icon">💬</div><div class="fact-text"><strong>24/7 AI Assistance</strong>Always here to help</div></div>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <div class="user-row">
+        <div class="user-av" id="sb-avatar">?</div>
+        <div><div class="user-name" id="sb-name">Guest</div></div>
+        <button class="logout-btn" onclick="doLogout()" title="Sign out">⎋</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat-area">
+    <div class="chat-header">
+      <div>
+        <div class="chat-title">NZ Travel Consultant</div>
+        <div class="chat-sub">Live flights & hotel photos • Itinerary planning</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <a href="/index.html" style="display:flex;align-items:center;gap:6px;background:var(--mist);border:1px solid var(--border);color:var(--charcoal);text-decoration:none;padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600;transition:all .2s" onmouseover="this.style.background='var(--emerald-pale)'" onmouseout="this.style.background='var(--mist)'">← Home</a>
+        <a href="/my-trips.html" style="display:flex;align-items:center;gap:6px;background:var(--mist);border:1px solid var(--border);color:var(--charcoal);text-decoration:none;padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600">✈️ My Trips</a>
+        <div class="status-pill"><div class="status-dot"></div>Online</div>
+      </div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome-screen">
+        <div class="welcome-icon">🌿</div>
+        <h2>Kia ora! How can I help?</h2>
+        <p>Ask me about flights to New Zealand, hotels with real photos, itineraries, or anything about your NZ adventure.</p>
+        <div class="quick-prompts">
+          <button class="qp" onclick="sendQuick('Find me flights from Sydney to Auckland on 10 September 2026')">✈️ Flights to Auckland</button>
+          <button class="qp" onclick="sendQuick('Find hotels in Auckland from 10 to 14 September 2026')">🏨 Hotels in Auckland</button>
+          <button class="qp" onclick="sendQuick('Find luxury hotels in Queenstown for 5 nights from 1 October 2026')">🏔️ Queenstown hotels</button>
+          <button class="qp" onclick="sendQuick('Show me adventure packages in Queenstown')">🎒 Curated packages</button>
+          <button class="qp" onclick="sendQuick('Plan a 10-day New Zealand itinerary for a couple')">🗺️ Plan my itinerary</button>
+          <button class="qp" onclick="sendQuick('What is the best time of year to visit New Zealand?')">🌤️ Best time to visit</button>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border-top:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div style="font-size:12px;color:var(--text-muted)"><strong style="color:var(--charcoal)">Want human advice?</strong> Certified NZ travel agents are here to help.</div>
+      <button onclick="openAgentPanel()" style="display:flex;align-items:center;gap:6px;background:#d4a843;color:#0f3d2a;border:none;padding:7px 14px;border-radius:9px;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;cursor:pointer">💬 Talk to an Agent</button>
+    </div>
+    <div class="input-area">
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea id="msg-input" placeholder="Ask about flights, hotels, or NZ travel..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        </div>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="input-hint">Enter to send • Shift+Enter for new line</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+
+let token = localStorage.getItem('nz_token');
+let userName = localStorage.getItem('nz_name') || '';
+let sessionId = null;
+
+// AUTH
+// CHAT
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px'}
+function sendQuick(t){document.getElementById('msg-input').value=t;sendMessage()}
+function nowTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function scrollBottom(){const m=document.getElementById('messages');setTimeout(()=>m.scrollTop=m.scrollHeight,80)}
+function hideWelcome(){const w=document.getElementById('welcome-screen');if(w)w.remove()}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function addUserMsg(text){
+  hideWelcome();
+  const init=userName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'U';
+  const div=document.createElement('div');
+  div.className='msg-row user';
+  div.innerHTML=`<div class="msg-av user-av-msg">${init}</div><div class="msg-content"><div class="msg-bubble user-bubble">${esc(text)}</div><div class="msg-time">${nowTime()}</div></div>`;
+  document.getElementById('messages').appendChild(div);scrollBottom();
+}
+
+function addTyping(){
+  const div=document.createElement('div');div.className='msg-row';div.id='typing-ind';
+  div.innerHTML=`<div class="msg-av agent">NZ</div><div class="typing-dots"><span></span><span></span><span></span></div>`;
+  document.getElementById('messages').appendChild(div);scrollBottom();
+}
+function removeTyping(){const t=document.getElementById('typing-ind');if(t)t.remove()}
+
+function addAgentMsg(text, flights, hotels, packages, attractions, events){
+  const div=document.createElement('div');div.className='msg-row';
+  let rendered='';
+  if((flights&&flights.length>=1)||(hotels&&hotels.length>=1)||(packages&&packages.length>=1)||(attractions&&attractions.length>=1)||(events&&events.length>=1)){
+    rendered+=`<div class="msg-bubble agent-bubble">${renderMd(text)}</div>`;
+    if(packages&&packages.length>=1){
+      rendered+=`<div class="cards-wrap">${packages.map(p=>renderPackageCard(p)).join('')}</div>`;
+    }
+    if(flights&&flights.length>=1){
+      rendered+=`<div class="cards-wrap">${flights.map((f,i)=>renderFlightCardFromData(f,i)).join('')}</div>`;
+    }
+    if(hotels&&hotels.length>=1){
+      rendered+=`<div class="cards-wrap">${hotels.map(h=>renderHotelCard(h)).join('')}</div>`;
+    }
+    if(attractions&&attractions.length>=1){
+      rendered+=`<div class="cards-wrap">${attractions.map(a=>renderAttractionCard(a)).join('')}</div>`;
+    }
+    if(events&&events.length>=1){
+      rendered+=`<div class="cards-wrap">${events.map(e=>renderEventCard(e)).join('')}</div>`;
+    }
+  } else {
+    rendered=renderResponse(text);
+  }
+  div.innerHTML=`<div class="msg-av agent">NZ</div><div class="msg-content">${rendered}<div class="msg-time">${nowTime()}</div></div>`;
+  document.getElementById('messages').appendChild(div);
+  scrollBottom();
+}
+
+function imgFallback(imgEl, emoji, cls){imgEl.outerHTML=`<div class="${cls}">${emoji}</div>`}
+
+function renderAttractionCard(a){
+  const photo=a.image_url?`<img src="${esc(a.image_url)}" class="ac-photo" onerror="imgFallback(this,'🗺️','ac-photo-placeholder')">`:`<div class="ac-photo-placeholder">🗺️</div>`;
+  return `<div class="attraction-card">
+    ${photo}
+    <div class="ac-body">
+      <div class="ac-name">${esc(a.name)}</div>
+      <div class="ac-meta">
+        <span class="ac-tag">${esc(a.category||'')}</span>
+        <span class="ac-distance">${a.distance_km!=null?a.distance_km+' km away':''}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEventCard(e){
+  const photo=e.image_url?`<img src="${esc(e.image_url)}" class="ec-photo" onerror="imgFallback(this,'🎉','ec-photo-placeholder')">`:`<div class="ec-photo-placeholder">🎉</div>`;
+  return `<div class="event-card">
+    ${photo}
+    <div class="ec-body">
+      <div class="ec-name">${esc(e.name)}</div>
+      ${e.when?`<div class="ec-when">📅 ${esc(e.when)}</div>`:''}
+      ${e.where?`<div class="ec-where">📍 ${esc(e.where)}</div>`:''}
+      <div class="ec-footer">
+        <span class="ec-free-badge">${e.free?'Free':'Ticketed'}</span>
+        ${e.url?`<button class="ec-btn" onclick="window.open('${esc(e.url)}','_blank')">View event</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+const pkgDestEmojis={'queenstown':'🏔️','auckland':'🌆','rotorua':'🌋','milford':'⛰️','wellington':'🏙️','christchurch':'🌸','fiordland':'🌿','abel tasman':'🏖️','bay of islands':'⛵'};
+function renderPackageCard(p){
+  const key=Object.keys(pkgDestEmojis).find(k=>(p.destination||'').toLowerCase().includes(k));
+  const emoji=key?pkgDestEmojis[key]:'🌿';
+  const tags=(p.ideal_for||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);
+  return `<div class="package-card">
+    <div class="pc-header">
+      <span class="pc-emoji">${emoji}</span>
+      <span class="pc-badge">🎒 Aotearoa Travel package</span>
+    </div>
+    <div class="pc-body">
+      <div class="pc-name">${esc(p.title)}</div>
+      <div class="pc-agent">📍 ${esc(p.destination)}${p.duration_days?' · '+p.duration_days+' days':''} · by ${esc(p.agency_name||p.agent_name)}</div>
+      ${tags.length?`<div class="pc-tags">${tags.map(t=>`<span class="pc-tag">${esc(t)}</span>`).join('')}</div>`:''}
+      <div class="pc-footer">
+        <div><div class="pc-price">${esc(p.currency)} ${p.price.toLocaleString()}</div><div class="pc-price-label">per person · ${p.spots_left} spots left</div></div>
+        <button class="pc-btn" onclick="window.open('/package-detail.html?id=${p.id}','_blank')">View & Book</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function sendMessage(){
+  const input=document.getElementById('msg-input');
+  const text=input.value.trim();
+  if(!text||!token)return;
+  const btn=document.getElementById('send-btn');
+  btn.disabled=true;input.value='';input.style.height='auto';
+  addUserMsg(text);addTyping();
+  try{
+    const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({message:text,session_id:sessionId})});
+    if(res.status===401){doLogout();return}
+    const data=await res.json();
+    sessionId=data.session_id;removeTyping();
+    addAgentMsg(data.reply, data.flights, data.hotels, data.packages, data.attractions, data.events);
+  }catch(e){removeTyping();addAgentMsg('Sorry, connection issue. Please try again.')}
+  finally{btn.disabled=false;input.focus()}
+}
+
+// RENDER
+function renderResponse(text){
+  const flights=extractFlights(text);
+  if(flights.length>=2){
+    const intro=extractIntro(text);
+    let html='';
+    if(intro)html+=`<div class="msg-bubble agent-bubble">${renderMd(intro)}</div>`;
+    html+=`<div class="cards-wrap">${flights.map((f,i)=>renderFlightCard(f,i)).join('')}</div>`;
+    return html;
+  }
+  const hotels=extractHotels(text);
+  if(hotels.length>=2){
+    const intro=extractIntro(text);
+    let html='';
+    if(intro)html+=`<div class="msg-bubble agent-bubble">${renderMd(intro)}</div>`;
+    html+=`<div class="cards-wrap">${hotels.map(h=>renderHotelCard(h)).join('')}</div>`;
+    return html;
+  }
+  return `<div class="msg-bubble agent-bubble">${renderMd(text)}</div>`;
+}
+
+function extractIntro(text){
+  const lines=text.split('\n');const intro=[];
+  for(const line of lines){
+    if(/^\d+\.\s+\*\*/.test(line.trim())||/^###/.test(line.trim()))break;
+    intro.push(line);
+  }
+  return intro.join('\n').trim();
+}
+
+function extractFlights(text){
+  const flights=[];
+  const re=/\d+\.\s+\*\*Airline[:\*\s]+\*?\*?\s*([^\n\-\*]+?)[\s\-]+\*\*Departure[:\*\s]+\*?\*?\s*([\d:]+\s*(?:AM|PM))[\s\-]+\*\*Arrival[:\*\s]+\*?\*?\s*([\d:]+\s*(?:AM|PM)[^\-\n]*)[\s\-]+\*\*(?:Stops?)[:\*\s]+\*?\*?\s*([^\n\-\*]+?)[\s\-]+\*\*Price[:\*\s]+\*?\*?\s*(NZD[\s\d,\.]+)/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+    flights.push({airline:m[1].replace(/\*+/g,'').trim(),departure:m[2].trim(),arrival:m[3].trim(),stops:m[4].replace(/\*+/g,'').trim(),price:m[5].trim()});
+  }
+  return flights;
+}
+
+function extractHotels(text){
+  const hotels=[];
+  const re=/\d+\.\s+\*\*([^\*\n]+)\*\*[^\n]*[\s\S]*?\*\*Price[:\*\s]+\*?\*?\s*(NZD[\s\d,\.]+)[^\n]*[\s\S]*?\*\*Rating[:\*\s]+\*?\*?\s*([\d\.]+\/10)/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+    const after=text.slice(m.index);
+    const descM=after.match(/\*\*Description[:\*\s]+\*?\*?\s*([^\n]+)/i);
+    const idM=after.match(/hotel_id[:\s]+(\d+)/i);
+    hotels.push({name:m[1].trim(),price:m[2].trim(),rating:m[3].trim(),description:descM?descM[1].replace(/\*+/g,'').trim():'',hotel_id:idM?parseInt(idM[1]):null});
+  }
+  return hotels;
+}
+
+function airlineInfo(a){
+  a=a.toLowerCase();
+  if(a.includes('jetstar'))return{emoji:'🟡',color:'#ff6600',bg:'#fff3e0'};
+  if(a.includes('air new zealand'))return{emoji:'🌊',color:'#00529b',bg:'#e3f2fd'};
+  if(a.includes('qantas'))return{emoji:'🦘',color:'#e40000',bg:'#fce4ec'};
+  if(a.includes('emirates'))return{emoji:'🕌',color:'#c41e3a',bg:'#fce4ec'};
+  if(a.includes('singapore'))return{emoji:'🦁',color:'#00356b',bg:'#e3f2fd'};
+  if(a.includes('cathay'))return{emoji:'🐉',color:'#00573f',bg:'#e8f5e9'};
+  return{emoji:'✈️',color:'#1a6b4a',bg:'#e8f5ee'};
+}
+
+function renderFlightCard(f,i){
+  const {emoji,color,bg}=airlineInfo(f.airline);
+  const isDirect=/non.stop|direct|^0$/i.test(f.stops);
+  const isFirst=i===0;
+  return `<div class="flight-card">
+    <div class="fc-header">
+      <div class="fc-airline">
+        <div class="fc-logo" style="background:${bg}">${emoji}</div>
+        <div><div class="fc-airline-name">${esc(f.airline)}</div><div class="fc-class">Economy Class</div></div>
+      </div>
+      <div>
+        <div class="fc-badges">
+          ${isFirst?'<span class="badge badge-best">BEST</span><span class="badge badge-cheap">CHEAPEST</span>':''}
+          ${isDirect?'<span class="badge badge-direct">DIRECT</span>':''}
+        </div>
+        <div class="fc-price" style="margin-top:4px">
+          <div class="fc-price-amount">${esc(f.price)}</div>
+          <div class="fc-price-label">per person</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-route">
+      <div class="fc-point"><div class="fc-time">${esc(f.departure)}</div><div class="fc-airport">Departure</div></div>
+      <div class="fc-line"><div class="fc-line-bar"></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">${isDirect?'Non-stop':esc(f.stops)}</div></div>
+      <div class="fc-point"><div class="fc-time">${esc(f.arrival)}</div><div class="fc-airport">Arrival</div></div>
+    </div>
+    <div class="fc-footer">
+      <div class="fc-footer-text">Prices in NZD • Subject to availability</div>
+      <button class="fc-action" onclick="window.open('https://www.booking.com/flights/','_blank')">Book now</button>
+    </div>
+  </div>`;
+}
+
+
+function renderFlightCardFromData(f, i){
+  const airline = f.airline || 'Unknown';
+  const {emoji, color, bg} = airlineInfo(airline);
+  const isDirect = f.is_direct || f.stops === 0;
+  const dep = f.departure_time ? new Date(f.departure_time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : f.departure || '—';
+  const arr = f.arrival_time ? new Date(f.arrival_time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : f.arrival || '—';
+  const price = f.price ? `${f.currency||'NZD'} ${parseFloat(f.price).toFixed(2)}` : f.price_str || '—';
+  const duration = f.duration_minutes ? `${Math.floor(f.duration_minutes/60)}h ${f.duration_minutes%60}m` : '';
+  return `<div class="flight-card">
+    <div class="fc-header">
+      <div class="fc-airline">
+        <div class="fc-logo-box" style="background:${bg}">${emoji}</div>
+        <div><div class="fc-airline-name">${esc(airline)}</div><div class="fc-class-tag">Economy${duration?' · '+duration:''}</div></div>
+      </div>
+      <div>
+        ${i===0?'<div style="display:flex;gap:4px;margin-bottom:4px"><span style="background:#fef9c3;color:#854d0e;border:1px solid #fde68a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px">BEST</span></div>':''}
+        <div style="text-align:right"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--emerald)">${esc(price)}</div><div style="font-size:10px;color:var(--text-muted)">per person</div></div>
+      </div>
+    </div>
+    <div class="fc-route">
+      <div class="fc-point"><div class="fc-time">${esc(dep)}</div><div class="fc-airport">${esc(f.origin_code||'DEP')}</div></div>
+      <div class="fc-line"><div class="fc-line-bar"></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">${isDirect?'<span style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px">DIRECT</span>':esc(String(f.stops)+' stop')}</div></div>
+      <div class="fc-point"><div class="fc-time">${esc(arr)}</div><div class="fc-airport">${esc(f.destination_code||'ARR')}</div></div>
+    </div>
+    <div style="background:var(--mist);padding:7px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--text-muted)">Prices in NZD · Subject to availability</div>
+      <button onclick="window.open('https://www.booking.com/flights/','_blank')" style="background:var(--emerald);color:#fff;border:none;padding:5px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif">Book now</button>
+    </div>
+  </div>`;
+}
+
+function renderHotelCard(h){
+  const r=parseFloat(h.rating)||0;
+  const stars=r>=9?'★★★★★':r>=8?'★★★★':r>=7?'★★★':'★★';
+  const ratingLabel=r>=9?'Exceptional':r>=8?'Excellent':r>=7?'Good':'Fair';
+  const cardId='hotel-'+Math.random().toString(36).slice(2,8);
+
+  setTimeout(()=>loadHotelPhoto(cardId,h.hotel_id),100);
+
+  return `<div class="hotel-card" id="${cardId}">
+    <div class="hc-photo-wrap">
+      <div class="hc-photo-loading" id="${cardId}-photo">Loading photo...</div>
+      <div class="hc-badge-overlay">
+        <span class="hc-stars-badge">${stars}</span>
+      </div>
+    </div>
+    <div id="${cardId}-gallery"></div>
+    <div class="hc-body">
+      <div class="hc-name">${esc(h.name)}</div>
+      <div class="hc-meta">
+        <span class="hc-rating">${esc(h.rating)}</span>
+        <span class="hc-rating-text">${ratingLabel}</span>
+      </div>
+      ${h.description?`<div style="font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:6px">${esc(h.description)}</div>`:''}
+      <div class="hc-footer">
+        <div><div class="hc-price">${esc(h.price)}</div><div class="hc-price-label">total stay</div></div>
+        <button class="hc-btn" onclick="window.open('https://www.booking.com/','_blank')">View & Book</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function loadHotelPhoto(cardId, hotelId){
+  const photoEl=document.getElementById(`${cardId}-photo`);
+  const galleryEl=document.getElementById(`${cardId}-gallery`);
+  if(!photoEl)return;
+
+  if(!hotelId){
+    photoEl.className='hc-photo-placeholder';
+    photoEl.textContent='🏨';
+    return;
+  }
+
+  try{
+    const res=await fetch(`${API}/hotels/${hotelId}/photos`);
+    const data=await res.json();
+    const photos=data.photos||[];
+
+    if(photos.length>0){
+      // Main photo
+      const mainUrl=photos[0].url_max||photos[0].url_1440||photos[0].url_square60;
+      photoEl.outerHTML=`<img class="hc-photo-img" src="${mainUrl}" alt="Hotel photo" onerror="this.parentElement.innerHTML='<div class=hc-photo-placeholder>🏨</div>'">`;
+
+      // Thumbnail gallery (up to 5 more)
+      if(photos.length>1&&galleryEl){
+        const thumbs=photos.slice(1,6).map(p=>{
+          const url=p.url_max||p.url_1440||p.url_square60;
+          return `<img class="hc-thumb" src="${url}" onclick="document.querySelector('#${cardId} .hc-photo-img, #${cardId} .hc-photo-placeholder').src='${url}'" onerror="this.style.display='none'">`;
+        }).join('');
+        galleryEl.innerHTML=`<div class="hc-gallery">${thumbs}</div>`;
+      }
+    }else{
+      photoEl.className='hc-photo-placeholder';
+      photoEl.textContent='🏨';
+    }
+  }catch(e){
+    if(photoEl){photoEl.className='hc-photo-placeholder';photoEl.textContent='🏨'}
+  }
+}
+
+function renderMd(text){
+  let s=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s=s.replace(/### (.+)/g,'<h3>$1</h3>');
+  s=s.replace(/## (.+)/g,'<h3>$1</h3>');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/\*([^\*]+)\*/g,'<em>$1</em>');
+  s=s.replace(/^[-•] (.+)/gm,'<li>$1</li>');
+  s=s.replace(/\n\n/g,'</p><p>');
+  s=s.replace(/\n/g,'<br>');
+  if(!s.includes('<h3>')&&!s.includes('<li>')){s='<p>'+s+'</p>'}
+  return s.replace(/<p><\/p>/g,'');
+}
+
+
+function showApp(){
+  document.getElementById('main-app').style.display='grid';
+  const init=userName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
+  document.getElementById('sb-avatar').textContent=init;
+  document.getElementById('sb-name').textContent=userName;
+}
+
+function doLogout(){
+  localStorage.removeItem('nz_token');localStorage.removeItem('nz_name');
+  token=null;userName='';sessionId=null;
+  window.location.href='login.html';
+}
+
+// INIT
+if(token){showApp();}else{window.location.href='login.html';}
+
+// Handle prefill from homepage
+const prefill = sessionStorage.getItem('chat_prefill');
+if(prefill && token){
+  sessionStorage.removeItem('chat_prefill');
+  setTimeout(()=>{
+    document.getElementById('msg-input').value = prefill;
+    sendMessage();
+  }, 800);
+}
+
+// ── AGENT PANEL ──
+let selectedAgent = null;
+let agentsData = [];
+
+let myWalletBalance = 0;
+async function loadMyWalletBalance(){
+  try{
+    const res=await fetch(`${API}/wallet/me`,{headers:{'Authorization':`Bearer ${token}`}});
+    const data=await res.json();
+    myWalletBalance=data.wallet_balance||0;
+  }catch(e){myWalletBalance=0;}
+}
+function openAgentPanel(){
+  if(!token){window.location.href='login.html';return;}
+  const el = document.getElementById('agent-panel-overlay');
+  el.style.display='flex';
+  loadAgents();
+  loadMyWalletBalance();
+}
+function closeAgentPanel(){
+  const el = document.getElementById('agent-panel-overlay');
+  el.style.display='none';
+  selectedAgent=null;
+  document.getElementById('agent-req-form').style.display='none';
+  document.getElementById('agent-list-wrap').style.display='block';
+}
+async function loadAgents(){
+  const list=document.getElementById('agent-list-wrap');
+  list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-muted)">Loading agents...</div>';
+  try{
+    const res=await fetch(`${API}/agents/approved`);
+    agentsData=await res.json();
+    if(!agentsData.length){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-muted)">No agents available right now.</div>';return;}
+    list.innerHTML=agentsData.map(a=>{
+      const init=a.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      return `<div style="background:var(--mist);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:700;flex-shrink:0">${init}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${esc(a.name)}</div>
+          <div style="font-size:12px;color:var(--text-muted)">${esc(a.agency_name||'Independent Agent')}</div>
+          ${a.bio?`<div style="font-size:12px;line-height:1.5;margin-top:5px">${esc(a.bio.slice(0,100))}...</div>`:''}
+          <div style="font-size:13px;font-weight:700;color:var(--emerald);margin-top:5px">${a.consultancy_rate?`${a.consultancy_currency} ${a.consultancy_rate}/session`:'Free consultation'}</div>
+        </div>
+        <button onclick="selectAgent(${a.id})" style="background:var(--emerald);color:#fff;border:none;padding:7px 14px;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Select</button>
+      </div>`;
+    }).join('');
+  }catch(e){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-muted)">Could not load agents.</div>';}
+}
+function selectAgent(id){
+  selectedAgent=agentsData.find(a=>a.id===id || a.id==id);
+  if(!selectedAgent)return;
+  document.getElementById('agent-list-wrap').style.display='none';
+  document.getElementById('req-agent-name').textContent=selectedAgent.name;
+  document.getElementById('agent-req-form').style.display='block';
+
+  const rate=selectedAgent.consultancy_rate;
+  const currency=selectedAgent.consultancy_currency||'NZD';
+  const walletSection=document.getElementById('agent-wallet-section');
+  const checkbox=document.getElementById('agent-pay-wallet');
+  if(rate){
+    walletSection.style.display='block';
+    document.getElementById('agent-wallet-rate').textContent=`${currency} ${Number(rate).toFixed(2)}`;
+    document.getElementById('agent-wallet-balance').textContent=`${currency} ${myWalletBalance.toFixed(2)}`;
+    const insufficientNote=document.getElementById('agent-wallet-insufficient');
+    if(myWalletBalance<rate){
+      insufficientNote.style.display='block';
+      checkbox.checked=false;checkbox.disabled=true;
+    }else{
+      insufficientNote.style.display='none';
+      checkbox.disabled=false;
+    }
+  }else{
+    walletSection.style.display='none';
+    checkbox.checked=false;
+  }
+}
+async function submitAgentRequest(){
+  if(!selectedAgent)return;
+  const msg=document.getElementById('req-msg').value.trim();
+  const payWithWallet=document.getElementById('agent-pay-wallet').checked;
+  const btn=document.getElementById('req-submit-btn');
+  btn.disabled=true;btn.textContent='Sending...';
+  const agentName = selectedAgent.name;
+  const agentId = selectedAgent.id;
+  try{
+    const res=await fetch(`${API}/consultancy/request-v2`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({agent_id:agentId,session_id:sessionId,message:msg||null,pay_with_wallet:payWithWallet})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.detail||'Failed to send request');
+    closeAgentPanel();
+    const paidNote=data.paid_with_wallet?` ${data.currency} ${Number(data.amount_charged).toFixed(2)} was paid from your wallet.`:'';
+    addAgentMsg(`✅ Your request has been sent to **${agentName}**.${paidNote} They will contact you at your registered email shortly!`);
+  }catch(e){alert('Failed to send: ' + e.message);}
+  finally{btn.disabled=false;btn.textContent='Send Request';}
+}
+
+</script>
+
+<div id="agent-panel-overlay" onclick="if(event.target===this)closeAgentPanel()"  style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;justify-content:center">
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:580px;max-height:75vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.15)">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700">Talk to a Travel Agent</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Certified NZ travel specialists</div>
+      </div>
+      <button onclick="closeAgentPanel()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted)">✕</button>
+    </div>
+    <div id="agent-list-wrap" style="flex:1;overflow-y:auto;padding:14px"></div>
+    <div id="agent-req-form" style="display:none;padding:14px 20px;border-top:1px solid var(--border)">
+      <div style="font-weight:600;font-size:14px;margin-bottom:10px">Message to <span id="req-agent-name"></span></div>
+      <textarea id="req-msg" placeholder="Describe your travel needs — destination, dates, budget, group size..." style="width:100%;border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font-family:'Inter',sans-serif;font-size:13px;resize:none;min-height:80px;outline:none"></textarea>
+      <div id="agent-wallet-section" style="display:none;margin-top:8px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--mist);padding:10px 12px;border-radius:8px;margin:0">
+          <input type="checkbox" id="agent-pay-wallet" style="width:16px;height:16px">
+          <span style="font-size:13px">Pay <strong id="agent-wallet-rate"></strong> now from wallet (balance: <span id="agent-wallet-balance"></span>)</span>
+        </label>
+        <div id="agent-wallet-insufficient" style="font-size:11.5px;color:#dc2626;margin-top:5px;display:none">Not enough balance for this consultation. <a href="/my-trips.html" style="color:var(--emerald);font-weight:600">Top up your wallet</a> first, or send the request without paying now.</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="selectAgent(null);document.getElementById('agent-list-wrap').style.display='block';document.getElementById('agent-req-form').style.display='none'" style="flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--border);background:none;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer">Back</button>
+        <button id="req-submit-btn" onclick="submitAgentRequest()" style="flex:2;padding:8px;border-radius:8px;border:none;background:var(--emerald);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Send Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

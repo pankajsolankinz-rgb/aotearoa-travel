@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Guides & Blog — Aotearoa Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--fern:#1D6A4A;--fern-dark:#0F4530;--fern-light:#2d9566;--fern-pale:#e8f5ee;--gold:#C4933F;--sand:#F7F4EF;--sand-dark:#EDE9E2;--white:#fff;--text:#1A1A18;--muted:#6B6B65;--border:#DDD9D1;--shadow:0 2px 12px rgba(0,0,0,.07);--shadow-lg:0 8px 32px rgba(0,0,0,.12)}
+body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.navbar{background:var(--fern-dark);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:'Playfair Display',serif;font-size:17px;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-icon{background:var(--gold);width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-link{color:rgba(255,255,255,.75);font-size:13px;text-decoration:none}
+.nav-link:hover{color:#fff}
+.hero{background:linear-gradient(135deg,var(--fern-dark),var(--fern));padding:48px 28px;text-align:center;color:#fff}
+.hero h1{font-family:'Playfair Display',serif;font-size:36px;margin-bottom:8px}
+.hero p{font-size:14px;color:rgba(255,255,255,.75)}
+.main{max-width:1000px;margin:0 auto;padding:28px}
+.filters{display:flex;gap:8px;margin-bottom:22px}
+.filter-btn{background:#fff;border:1.5px solid var(--border);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:var(--muted)}
+.filter-btn.active{background:var(--fern);border-color:var(--fern);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s,box-shadow .2s;text-decoration:none;color:var(--text);display:block}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.card-img{height:140px;background:linear-gradient(135deg,var(--fern-dark),var(--fern));display:flex;align-items:center;justify-content:center;font-size:48px}
+.card-body{padding:16px 18px}
+.card-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:6px}
+.card-title{font-weight:700;font-size:15px;line-height:1.35;margin-bottom:6px}
+.card-dest{font-size:12px;color:var(--muted);margin-bottom:8px}
+.card-summary{font-size:13px;color:var(--muted);line-height:1.5}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1}
+.empty-icon{font-size:48px;margin-bottom:14px}
+/* ARTICLE DETAIL */
+.article-back{display:inline-block;margin-bottom:18px;font-size:13px;color:var(--fern);text-decoration:none;font-weight:600}
+.article-header{margin-bottom:20px}
+.article-type{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:8px}
+.article-title{font-family:'Playfair Display',serif;font-size:32px;margin-bottom:8px;line-height:1.2}
+.article-meta{font-size:13px;color:var(--muted)}
+.article-cover{font-size:80px;text-align:center;background:linear-gradient(135deg,var(--fern-dark),var(--fern));border-radius:16px;padding:40px;margin-bottom:24px}
+.article-body{background:#fff;border:1px solid var(--border);border-radius:16px;padding:32px;font-size:15px;line-height:1.8;white-space:pre-wrap}
+@media(max-width:768px){.navbar{padding:0 14px}.main{padding:16px}.hero{padding:32px 16px}.hero h1{font-size:26px}.article-title{font-size:24px}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a class="nav-brand" href="/index.html"><div class="nav-icon">🌿</div>Aotearoa Travel</a>
+  <a class="nav-link" href="/index.html">← Home</a>
+</nav>
+
+<div id="listing-view">
+  <div class="hero">
+    <h1>Travel Guides & Stories</h1>
+    <p>Tips, destination guides and inspiration for your Aotearoa adventure</p>
+  </div>
+  <div class="main">
+    <div class="filters">
+      <button class="filter-btn active" data-type="" onclick="setFilter('')">All</button>
+      <button class="filter-btn" data-type="guide" onclick="setFilter('guide')">📍 Destination Guides</button>
+      <button class="filter-btn" data-type="blog" onclick="setFilter('blog')">📰 Blog Posts</button>
+    </div>
+    <div class="grid" id="articles-grid">
+      <div class="empty-state"><div class="empty-icon">⏳</div>Loading...</div>
+    </div>
+  </div>
+</div>
+
+<div id="article-view" class="main" style="display:none"></div>
+
+<script>
+const API = 'http://161.33.232.213:8080';
+let currentFilter = '';
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function loadArticles() {
+  try {
+    const url = currentFilter ? `${API}/content?type=${currentFilter}` : `${API}/content`;
+    const res = await fetch(url);
+    const articles = await res.json();
+    const grid = document.getElementById('articles-grid');
+    if (!articles.length) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div>No articles yet — check back soon</div>';
+      return;
+    }
+    grid.innerHTML = articles.map(a => `
+      <a class="card" href="?slug=${encodeURIComponent(a.slug)}" onclick="event.preventDefault();showArticle('${a.slug}')">
+        <div class="card-img">${a.cover_emoji||'🌿'}</div>
+        <div class="card-body">
+          <div class="card-type">${a.type==='guide'?'📍 Destination Guide':'📰 Blog Post'}</div>
+          <div class="card-title">${esc(a.title)}</div>
+          ${a.destination?`<div class="card-dest">📍 ${esc(a.destination)}</div>`:''}
+          ${a.summary?`<div class="card-summary">${esc(a.summary)}</div>`:''}
+        </div>
+      </a>`).join('');
+  } catch(e) {
+    document.getElementById('articles-grid').innerHTML = '<div class="empty-state">Could not load articles.</div>';
+  }
+}
+
+function setFilter(type) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active', b.dataset.type===type));
+  loadArticles();
+}
+
+async function showArticle(slug) {
+  history.pushState({}, '', `?slug=${encodeURIComponent(slug)}`);
+  document.getElementById('listing-view').style.display = 'none';
+  const view = document.getElementById('article-view');
+  view.style.display = 'block';
+  view.innerHTML = '<div class="empty-state">Loading...</div>';
+  try {
+    const res = await fetch(`${API}/content/${encodeURIComponent(slug)}`);
+    if (!res.ok) throw new Error('Not found');
+    const a = await res.json();
+    document.title = `${a.title} — Aotearoa Travel`;
+    view.innerHTML = `
+      <a class="article-back" href="/blog.html" onclick="event.preventDefault();backToListing()">← All Guides & Posts</a>
+      <div class="article-cover">${a.cover_emoji||'🌿'}</div>
+      <div class="article-header">
+        <div class="article-type">${a.type==='guide'?'📍 Destination Guide':'📰 Blog Post'}</div>
+        <div class="article-title">${esc(a.title)}</div>
+        <div class="article-meta">${a.destination?'📍 '+esc(a.destination)+' · ':''}${a.published_at?new Date(a.published_at).toLocaleDateString('en-NZ',{day:'numeric',month:'long',year:'numeric'}):''}</div>
+      </div>
+      <div class="article-body">${esc(a.body||'')}</div>`;
+  } catch(e) {
+    view.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div>Article not found</div>';
+  }
+}
+
+function backToListing() {
+  history.pushState({}, '', '/blog.html');
+  document.getElementById('article-view').style.display = 'none';
+  document.getElementById('listing-view').style.display = 'block';
+  document.title = 'Travel Guides & Blog — Aotearoa Travel';
+}
+
+const params = new URLSearchParams(window.location.search);
+const slugParam = params.get('slug');
+if (slugParam) { showArticle(slugParam); } else { loadArticles(); }
+</script>
+</body>
+</html>
